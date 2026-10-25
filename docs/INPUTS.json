@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "checked_at": "2026-10-25",
-  "status": "metadata_confirmed_content_unverified",
+  "status": "archive_integrity_and_boot_identity_confirmed",
   "total_parts": 4,
   "total_size_bytes": 365571178,
   "parts": [
@@ -11,7 +11,7 @@
       "size_bytes": 104857600,
       "modified_at": "2026-10-25T02:22:34.862Z",
       "shared": false,
-      "sha256": null
+      "sha256": "beccb9229ce36a17b85c288206ad5797c9fb2d0caf33d94ef2f7562cc8e0781a"
     },
     {
       "part": 2,
@@ -19,7 +19,7 @@
       "size_bytes": 104857600,
       "modified_at": "2026-10-25T02:22:37.037Z",
       "shared": false,
-      "sha256": null
+      "sha256": "f033f5b22cee3eb87d76d479e41c9d0fc1dd8af8192ef5f9e33223a765c1ebf3"
     },
     {
       "part": 3,
@@ -27,7 +27,7 @@
       "size_bytes": 104857600,
       "modified_at": "2026-10-25T02:22:35.932Z",
       "shared": false,
-      "sha256": null
+      "sha256": "600afa939c14356f15b0611630dd37fa93db1042c6d9cec5e2b8d24b3bf5b7f3"
     },
     {
       "part": 4,
@@ -35,17 +35,54 @@
       "size_bytes": 50998378,
       "modified_at": "2026-10-25T02:22:35.251Z",
       "shared": false,
-      "sha256": null
+      "sha256": "cd86d8b1ca85eb64c7c3399c15f3ba22bb4008cd368248c3c23757b64d3cb48d"
     }
   ],
   "verification": {
     "metadata": true,
-    "part_content_hashes": false,
-    "joined_archive_crc": false,
-    "internal_media_format": false,
-    "boot_serial_and_revision": false,
-    "emulator_runtime": false
+    "part_content_hashes": true,
+    "joined_archive_crc": true,
+    "internal_media_format": true,
+    "boot_serial_and_revision": true,
+    "emulator_runtime": false,
+    "inner_archive_crc": true,
+    "all_sectors_edc_ecc": false,
+    "chd_generated": false
   },
-  "note": "開始指示を受領。metadataを再照合したが作業容量不足により取得・CRC・内部識別は未実施。ファイル名からPS1版識別や媒体整合を断定しない。原ファイル・共有権限は変更しない。",
-  "location": "本人のGoogle Drive：Projects / romhack-srwex-rebuild（private ID/URLはGitへ保存しない）"
+  "note": "私的作業領域で取得・外側/内側ZIP全CRC・BOOTヘッダを確認。BOOT識別とhashを固定したが、既知全改訂版との照合や実動は未実施。原媒体・共有権限は変更していない。",
+  "location": "本人のGoogle Drive：Projects / romhack-srwex-rebuild（private ID/URLはGitへ保存しない）",
+  "joined_archive_sha256": "0b3a874ca4d4b166e93f256c8e3484b4c0e1ab8899b70a35dee2d6278a179d64",
+  "inner_archive_sha256": "3274c4dd3f2e9818c3c2fafe06dcba5b6708264d75099ae858f336fee99954b2",
+  "members": [
+    {
+      "name": "Super Robot Taisen EX (Japan) (Track 1).bin",
+      "size": 547155168,
+      "compressed_size": 365539131,
+      "crc32": "98416427",
+      "sha256": "8f4eee388ef4ef00848ad27990d11f60bc5cdfb4221571a49cbc083ac706a78c"
+    },
+    {
+      "name": "Super Robot Taisen EX (Japan) (Track 2).bin",
+      "size": 32104800,
+      "compressed_size": 31214,
+      "crc32": "9b94ea54",
+      "sha256": "2fbf5a94ffc8b475741529c4a95d580c937ca37db31db227e0d6c7a917a1e95f"
+    },
+    {
+      "name": "Super Robot Taisen EX (Japan).cue",
+      "size": 228,
+      "compressed_size": 123,
+      "crc32": "967940fa",
+      "sha256": "8d13663ab35ce9703d0969d9d260e28eb414fcbd6fc479f76c7259de900b4ded"
+    }
+  ],
+  "boot": {
+    "name": "SLPS_025.29",
+    "sha256": "9cdc5cd2a63540d62a8f9c2edaa837eea6e06fb30580777a989f393f1e106f7b",
+    "size": 1198080,
+    "pc": 2147800344,
+    "gp": 0,
+    "load": 2147549184,
+    "load_size": 1196032
+  }
 }
