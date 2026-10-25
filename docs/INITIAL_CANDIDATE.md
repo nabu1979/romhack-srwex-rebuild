@@ -1,6 +1,6 @@
 # EX 初回CHD候補
 
-2026-10-25。これは実ゲーム未確認の試用候補であり、完成版ではない。非公開Driveの `Projects/romhack-srwex-rebuild/game-images` に4分割ZIPで保存済み。全partのDrive再読込みSHA256とREADME/manifestの全文一致を確認した。
+2026-10-25。これは試用候補であり、完成版ではない。本人がプロローグのナレーション除外とR1早送りを確認した一方、戦闘スキップとMAP兵器カットイン除外は動作しないとの報告があり調査中。非公開Driveの `Projects/romhack-srwex-rebuild/game-images` に4分割ZIPで保存済み。全partのDrive再読込みSHA256とREADME/manifestの全文一致を確認した。
 
 4ファイル `SRWEX_candidate_v1.zip.001`〜`.004` を同じフォルダに置き、7-Zip等で `.001` を開いて展開する。中身は `SRWEX_candidate_v1.chd`。
 

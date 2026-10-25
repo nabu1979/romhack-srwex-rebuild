@@ -35,5 +35,18 @@
   "drive_all_part_sha256_verified": true,
   "drive_readme_manifest_full_content_verified": true,
   "runtime_verified": false,
-  "untouched_original_inputs": true
+  "untouched_original_inputs": true,
+  "runtime_observations": {
+    "user_confirmed": [
+      "prologue_narration_removed",
+      "prologue_R1_fast_forward"
+    ],
+    "user_reported_not_working": [
+      "battle_skip",
+      "MAP_weapon_character_cutin_removal"
+    ],
+    "success_message": "1792911216.963449",
+    "failure_message": "1792911186.680579",
+    "overall_success": false
+  }
 }
