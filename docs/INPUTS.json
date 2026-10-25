@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-10-25",
+  "status": "metadata_confirmed_content_unverified",
+  "total_parts": 4,
+  "total_size_bytes": 365571178,
+  "parts": [
+    {
+      "part": 1,
+      "file_name": "Super Robot Taisen EX (Japan).zip.001",
+      "size_bytes": 104857600,
+      "modified_at": "2026-10-25T02:22:34.862Z",
+      "shared": false,
+      "sha256": null
+    },
+    {
+      "part": 2,
+      "file_name": "Super Robot Taisen EX (Japan).zip.002",
+      "size_bytes": 104857600,
+      "modified_at": "2026-10-25T02:22:37.037Z",
+      "shared": false,
+      "sha256": null
+    },
+    {
+      "part": 3,
+      "file_name": "Super Robot Taisen EX (Japan).zip.003",
+      "size_bytes": 104857600,
+      "modified_at": "2026-10-25T02:22:35.932Z",
+      "shared": false,
+      "sha256": null
+    },
+    {
+      "part": 4,
+      "file_name": "Super Robot Taisen EX (Japan).zip.004",
+      "size_bytes": 50998378,
+      "modified_at": "2026-10-25T02:22:35.251Z",
+      "shared": false,
+      "sha256": null
+    }
+  ],
+  "verification": {
+    "metadata": true,
+    "part_content_hashes": false,
+    "joined_archive_crc": false,
+    "internal_media_format": false,
+    "boot_serial_and_revision": false,
+    "emulator_runtime": false
+  },
+  "note": "本人指示によりrepo整理まで。ファイル名からPS1版識別や媒体整合を断定しない。原ファイル・共有権限は変更しない。",
+  "location": "本人のGoogle Drive：Projects / romhack-srwex-rebuild（private ID/URLはGitへ保存しない）"
+}
