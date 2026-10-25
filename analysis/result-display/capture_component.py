@@ -7,10 +7,12 @@ import importlib.util, zlib, struct
 p=Path(__file__).resolve().parents[1]/'music-cache/assembler.py'
 s=importlib.util.spec_from_file_location('ex_owned_capture_assembler',p);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
 CODE=0x80205000;STATE=0x80219000;PAYLOAD=0x80219100
-EPOCH=0;AUTH=4;CAPTURED=8;ARMED=12;SUCCESS=16;COUNT=20;LATCH=24;OPERAND=28;CAPTURE_EPOCH=32
+EPOCH=0;AUTH=4;CAPTURED=8;ARMED=12;SUCCESS=16;COUNT=20;LATCH=24;OPERAND=28;CAPTURE_EPOCH=32;BASE=36;CANDIDATE=40;STATE_BYTES=44
 ORIGINAL=0x8009F068;RAW=0x801002A4;SYNC=0x800FE7C4;VM=0x80133E88
 
-BANK=0x801C0000; BANK_BYTES=53826
+BANK=0x801C0000  # Legacy test fixture base only; never a runtime assumption.
+BANK_BYTES=53826
+LOW_RAM_START=0x80010000;LOW_RAM_END=0x80200000
 CRITICAL_RANGES=((0,0x24),(0x528,0x544),(0x133A,0x133A+182),(0x15B1,0x15B1+162),(0x16BF,0x16BF+18))
 CRITICAL_OFFSETS=tuple(sorted({off for lo,hi in CRITICAL_RANGES for off in range(lo&~3,(hi+3)&~3,4)}))
 
@@ -45,15 +47,25 @@ def emit(bank_crc32, critical_words, bank_bytes=BANK_BYTES):
   a.add('sp','sp',48);a.jr('ra');a.nop()
  def check(r,value,label):a.li('t9',value);ne(r,'t9',label)
  a.label('cold_init');a.li('t0',STATE)
- for off in range(0,36,4):st('zero',off,'t0')
+ for off in range(0,STATE_BYTES,4):st('zero',off,'t0')
  a.jr('ra');a.nop()
  a.label('invalidate');a.li('t0',STATE)
- for off in range(4,36,4):st('zero',off,'t0')
+ for off in range(4,STATE_BYTES,4):st('zero',off,'t0')
  a.jr('ra');a.nop()
  a.label('handler');prologue()
- for off in [AUTH,CAPTURED,ARMED,SUCCESS,COUNT,CAPTURE_EPOCH]:st('zero',off)
- call('bank_valid');eq('v0','zero','original_only');a.li('t0',0x80122758);ld('t0',0,'t0');check('t0',0x80122718,'original_only');a.li('t0',0x80122734);ld('t0',0,'t0');a.addr('t9','raw_observer');ne('t0','t9','original_only');ld('s1',EPOCH);a.li('t0',0xffffffff);eq('s1','t0','original_only')
- a.li('t0',VM);ld('s2',0,'t0');a.li('t1',0x801C000F);eq('s2','t1','operand_ok');check('s2',0x801C0534,'original_only')
+ # The same native handler also restores the image (1D/01). Those calls
+ # must not erase a capture receipt. Reject unreadable VM pointers first.
+ a.li('t0',VM);ld('s2',0,'t0')
+ a.li('t8',LOW_RAM_START);a.rr(43,'t0','s2','t8','sltu');ne('t0','zero','original_passthrough')
+ a.li('t8',LOW_RAM_END-2);a.rr(43,'t0','t8','s2','sltu');ne('t0','zero','original_passthrough')
+ ld('t0',0,'s2',1);check('t0',0x1d,'original_passthrough')
+ ld('t0',1,'s2',1);ne('t0','zero','original_passthrough')
+ for off in [AUTH,CAPTURED,ARMED,SUCCESS,COUNT,CAPTURE_EPOCH,BASE,CANDIDATE]:st('zero',off)
+ a.li('t0',VM);ld('s2',0,'t0')
+ a.add('t7','s2',-0xF);st('t7',CANDIDATE);call('candidate_valid');ne('v0','zero','base_found')
+ a.add('t7','s2',-0x534);st('t7',CANDIDATE);call('candidate_valid');eq('v0','zero','original_only')
+ a.label('base_found');ld('t7',CANDIDATE);st('t7',BASE);st('zero',CANDIDATE)
+ a.li('t0',0x80122758);ld('t0',0,'t0');check('t0',0x80122718,'original_only');a.li('t0',0x80122734);ld('t0',0,'t0');a.addr('t9','raw_observer');ne('t0','t9','original_only');ld('s1',EPOCH);a.li('t0',0xffffffff);eq('s1','t0','original_only')
  a.label('operand_ok');ld('t0',0,'s2',1);check('t0',0x1d,'original_only');ld('t0',1,'s2',1);ne('t0','zero','original_only')
  a.add('s1','s1',1);st('s1',EPOCH);st('s1',LATCH);st('s2',OPERAND);a.li('t0',1);st('t0',AUTH);st('t0',ARMED)
  call(ORIGINAL);st('v0',36,'sp');st('v1',40,'sp');check('v0',0xD002,'finish')
@@ -65,7 +77,8 @@ def emit(bank_crc32, critical_words, bank_bytes=BANK_BYTES):
  # A later invalidation can never leave this same-epoch payload admitted.
  ld('t0',EPOCH);ne('t0','s1','finish');ld('t0',AUTH);check('t0',1,'finish');st('s1',CAPTURE_EPOCH);a.li('t0',1);st('t0',CAPTURED)
  a.label('finish');st('zero',ARMED);ld('v0',36,'sp');ld('v1',40,'sp');epilogue()
- a.label('original_only');call(ORIGINAL);epilogue()
+ a.label('original_only');st('zero',BASE);st('zero',CANDIDATE)
+ a.label('original_passthrough');call(ORIGINAL);epilogue()
  a.label('raw_observer');prologue();a.li('s3',0)
  ld('t0',ARMED);check('t0',1,'raw_call');ld('s1',LATCH);ld('t0',EPOCH);ne('s1','t0','raw_call');check('a1',0x8018701C,'raw_call')
  for off,val in [(0,832),(2,0),(4,86),(6,256)]:ld('t0',off,'a0',2);check('t0',val,'raw_call')
@@ -78,12 +91,20 @@ def emit(bank_crc32, critical_words, bank_bytes=BANK_BYTES):
  a.label('raw_return');ld('v0',36,'sp');ld('v1',40,'sp');epilogue()
  a.label('copy');ld('t3',0,'t0',1);st('t3',0,'t1',1);a.add('t0','t0',1);a.add('t1','t1',1);a.add('t2','t2',-1);ne('t2','zero','copy');a.jr('ra');a.nop()
  # Exact critical script words, generated privately from the verified target.
- a.label('roots_valid');a.addr('t0','critical_table');a.li('t4',BANK);a.li('t5',0xffffffff)
+ # Public validators only read the fully authenticated base. Candidate base
+ # is private to discovery, and is erased before any original handler call.
+ a.label('roots_valid');a.li('t0',STATE);ld('t7',BASE,'t0');jump('roots_at')
+ a.label('roots_at');a.i(12,'t0','t7',3,'andi');ne('t0','zero','roots_no')
+ a.li('t8',LOW_RAM_START);a.rr(43,'t0','t7','t8','sltu');ne('t0','zero','roots_no')
+ a.li('t8',LOW_RAM_END-bank_bytes);a.rr(43,'t0','t8','t7','sltu');ne('t0','zero','roots_no')
+ a.addr('t0','critical_table');a.mov('t4','t7');a.li('t5',0xffffffff)
  a.label('root_loop');ld('t1',0,'t0');eq('t1','t5','roots_yes');ld('t2',4,'t0');a.rr(33,'t3','t4','t1','addu');ld('t3',0,'t3');ne('t2','t3','roots_no');a.add('t0','t0',8);jump('root_loop')
  a.label('roots_yes');a.li('v0',1);a.jr('ra');a.nop()
  a.label('roots_no');a.li('v0',0);a.jr('ra');a.nop()
- a.label('bank_valid');a.add('sp','sp',-24);st('ra',16,'sp');call('roots_valid');eq('v0','zero','bank_ret')
- a.li('t0',BANK);a.li('t1',bank_bytes);a.li('t2',0xffffffff);a.li('t6',0xedb88320)
+ a.label('bank_valid');a.li('t0',STATE);ld('t7',BASE,'t0');jump('bank_at')
+ a.label('candidate_valid');a.li('t0',STATE);ld('t7',CANDIDATE,'t0')
+ a.label('bank_at');a.add('sp','sp',-24);st('ra',16,'sp');call('roots_at');eq('v0','zero','bank_ret')
+ a.mov('t0','t7');a.li('t1',bank_bytes);a.li('t2',0xffffffff);a.li('t6',0xedb88320)
  a.label('crc_byte');ld('t3',0,'t0',1);a.rr(38,'t2','t2','t3','xor');a.li('t4',8)
  a.label('crc_bit');a.i(12,'t5','t2',1,'andi');a.shift(2,'t2','t2',1,'srl');eq('t5','zero','crc_next');a.rr(38,'t2','t2','t6','xor')
  a.label('crc_next');a.add('t4','t4',-1);ne('t4','zero','crc_bit');a.add('t0','t0',1);a.add('t1','t1',-1);ne('t1','zero','crc_byte')
@@ -94,7 +115,7 @@ def emit(bank_crc32, critical_words, bank_bytes=BANK_BYTES):
  a.label('file_load');a.add('sp','sp',-16);st('t0',0,'sp');st('t1',4,'sp')
  a.i(12,'t0','a0',255,'andi');a.li('t1',22);ne('t0','t1','file_resume')
  a.li('t0',STATE)
- for off in range(4,36,4):st('zero',off,'t0')
+ for off in range(4,STATE_BYTES,4):st('zero',off,'t0')
  a.label('file_resume');ld('t0',0,'sp');ld('t1',4,'sp');a.add('sp','sp',16)
  a.emit(0x27bdffd8,'original addiu sp,sp,-40');a.emit(0x00a05821,'original addu t3,a1,zero')
  a.j(0x80052294);a.nop()
@@ -102,5 +123,5 @@ def emit(bank_crc32, critical_words, bank_bytes=BANK_BYTES):
  for off,word in critical_words:a.emit(off,'.word offset');a.emit(word,'.word target')
  a.emit(0xffffffff,'.word end');a.emit(0,'.word padding')
  code=a.finish();assert len(code)<=4096
- return {'code':code,'entries':a.labels,'state':STATE,'payload':PAYLOAD,'bytes':len(code),'unwired':True,'bank_bytes':bank_bytes,'bank_crc32':bank_crc32,'critical_words':len(critical_words),
+ return {'code':code,'entries':a.labels,'state':STATE,'state_bytes':STATE_BYTES,'authenticated_base_offset':BASE,'payload':PAYLOAD,'bytes':len(code),'unwired':True,'bank_bytes':bank_bytes,'bank_crc32':bank_crc32,'critical_words':len(critical_words),
  'required_bindings':[(0x8011A86C,ORIGINAL,a.labels['handler']),(0x80122734,RAW,a.labels['raw_observer']),(0x8005228C,0x27bdffd8,0x08000000|((a.labels['file_load']>>2)&0x03ffffff)),(0x80052290,0x00a05821,0)]}

@@ -15,32 +15,38 @@ def stub(pc,return_value,calls=0):
   a.li('a0',RECT);a.li('a1',0x8018701C);a.j(x['entries']['raw_observer'],True);a.nop()
  a.li('v0',return_value);a.li('v1',0x12345678);a.lw('ra',16,'sp');a.nop();a.add('sp','sp',24);a.jr('ra');a.nop();return a.finish()
 
-def case(calls=1,rawret=0,syncret=0,deferred=False,epoch=0,operand=0x801C000F,rect=(832,0,86,256),binding=True,epoch_change=False,bank_ok=True):
+def case(calls=1,rawret=0,syncret=0,deferred=False,epoch=0,operand=0x801C000F,rect=(832,0,86,256),binding=True,epoch_change=False,bank_ok=True,base=c.BANK):
  code=m.words(x['code'],c.CODE)
- code.update(m.words(stub(x['entries']['bank_valid'],1 if bank_ok else 0),x['entries']['bank_valid']))
+ code[x['entries']['bank_valid']]=0x08000000|((0x803f0000>>2)&0x3ffffff);code[x['entries']['bank_valid']+4]=0
+ code.update(m.words(stub(0x803f0000,1 if bank_ok else 0),0x803f0000))
+ code[x['entries']['candidate_valid']]=0x08000000|((0x803f0100>>2)&0x3ffffff);code[x['entries']['candidate_valid']+4]=0
+ a=c.m.Assembler(0x803f0100);a.li('t0',c.STATE);a.lw('t1',c.CANDIDATE,'t0');a.nop();a.li('t2',base);a.li('v0',0);a.b(5,'t1','t2','out');a.nop();a.li('v0',1 if bank_ok else 0);a.label('out');a.jr('ra');a.nop();code.update(m.words(a.finish(),0x803f0100))
  code.update(m.words(stub(c.ORIGINAL,0xD002,0 if deferred else calls),c.ORIGINAL))
  code.update(m.words(stub(c.RAW,rawret),c.RAW))
  code.update(m.words(stub(c.SYNC,syncret,calls if deferred else 0),c.SYNC))
  q=m.Machine(code,x['entries']['handler'],[0]*32);q.memory=defaultdict(int)
- q.r[29]=0x801ff000;q.r[31]=END;q.r[16:24]=list(range(0x123400,0x123408));before=q.r[16:24].copy();q.r[28]=0x80133c00
+ q.r[29]=0x801ff000;q.r[31]=END;q.r[16:24]=list(range(0x123400,0x123408));before=q.r[16:24].copy();q.r[28]=0x80133c00;q.r[4:8]=[0x123,0x234,0x345,0x456];incoming=q.r[4:8].copy()
  q.put(0x80122758,0x80122718);q.put(0x80122734,x['entries']['raw_observer'] if binding else c.RAW);q.put(c.STATE+c.EPOCH,epoch);q.put(c.STATE+c.AUTH,1);q.put(c.VM,operand)
  q.put(operand,0x1d,1);q.put(operand+1,0,1)
  for i,v in enumerate(rect):q.put(RECT+2*i,v,2)
  expected=[]
- for base,n in [(0x8018EE02,238),(0x8018D4DC,544)]:
+ for payload_base,n in [(0x8018EE02,238),(0x8018D4DC,544)]:
   b=bytes((i*17+n)%256 for i in range(n));expected.append(b)
-  for i,v in enumerate(b):q.put(base+i,v,1)
+  for i,v in enumerate(b):q.put(payload_base+i,v,1)
  limit=20000
  while q.pc!=END and limit:
+  if q.pc==c.ORIGINAL:assert q.r[4:8]==incoming
   if epoch_change and q.pc==c.SYNC:q.put(c.STATE+c.EPOCH,epoch+2)
   q.step();limit-=1
  assert limit and not q.load_hazards,q.load_hazards
  assert q.r[16:24]==before and q.r[29]==0x801ff000 and q.r[28]==0x80133c00
  assert q.r[2]==0xD002 and q.r[3]==0x12345678
  assert q.get(c.STATE+c.ARMED)==0
- yes=(calls==1 and rawret==0 and syncret==0 and epoch<0xffffffff and operand in(0x801C000F,0x801C0534) and rect==(832,0,86,256) and binding and not epoch_change and bank_ok)
- assert bool(q.get(c.STATE+c.CAPTURED))==yes
- if yes:assert bytes(q.get(c.PAYLOAD+i,1) for i in range(782))==b''.join(expected)
+ yes=(calls==1 and rawret==0 and syncret==0 and epoch<0xffffffff and operand in(base+0xF,base+0x534) and rect==(832,0,86,256) and binding and not epoch_change and bank_ok)
+ assert bool(q.get(c.STATE+c.CAPTURED))==yes,(calls,rawret,syncret,deferred,yes,[q.get(c.STATE+i) for i in range(0,44,4)]) 
+ if yes:
+  assert bytes(q.get(c.PAYLOAD+i,1) for i in range(782))==b''.join(expected)
+  assert q.get(c.STATE+c.BASE)==base and q.get(c.STATE+c.CANDIDATE)==0
  assert sum(1 for pc in q.executed if pc==c.ORIGINAL)==1
  return q
 for deferred in (False,True):
@@ -49,29 +55,55 @@ for deferred in (False,True):
    for syncret in (0,-1):case(calls,rawret,syncret,deferred)
 case(epoch=0xffffffff);case(operand=0x801C0534);case(operand=0x801C0010);case(rect=(832,0,85,256))
 case(binding=False);case(epoch_change=True);case(bank_ok=False)
-print('PASS 31 synthetic emitted-MIPS cases; immediate/deferred/rawfailure/fencefailure/duplicate/missing/ABI/load-delays. Unwired, no game execution.')
+for base in (0x80080000,0x80140000):
+ for off in (0xF,0x534):case(base=base,operand=base+off)
+print('PASS 59 synthetic emitted-MIPS cases; immediate/deferred/rawfailure/fencefailure/duplicate/missing/ABI/load-delays. Unwired, no game execution.')
+
+# Restore/other directions and invalid VM pointers preserve the existing receipt.
+for operand,opcode,direction in ((0x80010c02,0x1d,1),(0x801c000f,0x1d,2),(0x801c000f,0x1c,0),(0,0x1d,0),(0x801fffff,0x1d,0),(0xa01c000f,0x1d,0)):
+ code=m.words(x['code'],c.CODE);code.update(m.words(stub(c.ORIGINAL,0xD002),c.ORIGINAL))
+ q=m.Machine(code,x['entries']['handler'],[0]*32);q.memory=defaultdict(int)
+ q.r[29]=0x801ff000;q.r[31]=END;q.r[4:8]=[11,22,33,44];q.r[16:24]=list(range(100,108));before=q.r.copy()
+ q.put(c.VM,operand);q.put(operand,opcode,1);q.put(operand+1,direction,1)
+ receipt=[9,1,1,0,1,1,9,0x801c000f,9,0x801c0000,0]
+ for i,v in enumerate(receipt):q.put(c.STATE+4*i,v)
+ n=1000
+ while q.pc!=END and n:
+  if q.pc==c.ORIGINAL:assert q.r[4:8]==before[4:8]
+  q.step();n-=1
+ assert n and not q.load_hazards
+ assert [q.get(c.STATE+4*i) for i in range(len(receipt))]==receipt
+ assert q.r[16:24]==before[16:24] and q.r[29]==before[29]
+ assert q.r[2:4]==[0xD002,0x12345678]
+ assert sum(pc==c.ORIGINAL for pc in q.executed)==1
+print('PASS 6 restore/non-capture/invalid-pointer passthrough cases: receipt and ABI preserved')
 
 # Execute real emitted CRC + exact critical words on full synthetic bank.
-def bank_run(mut=None):
- q=m.Machine(m.words(x['code'],c.CODE),x['entries']['bank_valid'],[0]*32);q.memory=defaultdict(int)
+def bank_run(mut=None,base=c.BANK,stored_base=None,entry='bank_valid'):
+ q=m.Machine(m.words(x['code'],c.CODE),x['entries'][entry],[0]*32);q.memory=defaultdict(int)
  q.r[29]=0x801ff000;q.r[31]=END
+ q.put(c.STATE+c.BASE,base if stored_base is None else stored_base)
  for i,v in enumerate(x['code']):q.put(c.CODE+i,v,1)
  data=bytearray(bank)
  if mut is not None:data[mut]^=1
- for i,v in enumerate(data):q.put(c.BANK+i,v,1)
+ for i,v in enumerate(data):q.put(base+i,v,1)
  limit=7000000
  while q.pc!=END and limit:q.step();limit-=1
  assert limit and not q.load_hazards
  return q.r[2]
 assert bank_run()==1
+assert bank_run(base=0x80080000)==1
+for badbase in (0,0x8000fffc,0x80080001,0x80200000-c.BANK_BYTES+1,0xa01c0000,0xffffffff):
+ assert bank_run(stored_base=badbase)==0
+ assert bank_run(stored_base=badbase,entry='roots_valid')==0
 assert bank_run(0x133A)==0
 assert bank_run(0x1000)==0
 # Invalidate preserves counter; only cold_init resets it.
 for entry,expected in [('invalidate',7),('cold_init',0)]:
  q=m.Machine(m.words(x['code'],c.CODE),x['entries'][entry],[0]*32);q.memory=defaultdict(int);q.r[31]=END
- for o in range(0,36,4):q.put(c.STATE+o,7)
+ for o in range(0,c.STATE_BYTES,4):q.put(c.STATE+o,7)
  while q.pc!=END:q.step()
- assert q.get(c.STATE)==expected and all(q.get(c.STATE+o)==0 for o in range(4,36,4))
+ assert q.get(c.STATE)==expected and all(q.get(c.STATE+o)==0 for o in range(4,c.STATE_BYTES,4))
 print('PASS real MIPS CRC32/full-bank mismatch, exact-root mismatch, and invalidate/cold-init generation separation')
 
 # Original file-loader entry observer: every incoming register/stack argument
@@ -79,7 +111,7 @@ print('PASS real MIPS CRC32/full-bank mismatch, exact-root mismatch, and invalid
 for fid in (0,21,22,23,0x2016,0x8016,0x22):
  q=m.Machine(m.words(x['code'],c.CODE),x['entries']['file_load'],[i*0x010101 for i in range(32)]);q.memory=defaultdict(int)
  q.r[4]=fid;q.r[29]=0x801ff000;before=q.r.copy()
- for off in range(0,36,4):q.put(c.STATE+off,7)
+ for off in range(0,c.STATE_BYTES,4):q.put(c.STATE+off,7)
  for i in range(8):q.put(q.r[29]+16+4*i,0x12340000+i)
  n=200
  while q.pc!=0x80052294 and n:q.step();n-=1
@@ -87,7 +119,7 @@ for fid in (0,21,22,23,0x2016,0x8016,0x22):
  expected=before.copy();expected[29]-=40;expected[11]=before[5]
  assert q.r==expected
  assert q.get(c.STATE)==7
- assert all(q.get(c.STATE+o)==(0 if fid&255==22 else 7) for o in range(4,36,4))
+ assert all(q.get(c.STATE+o)==(0 if fid&255==22 else 7) for o in range(4,c.STATE_BYTES,4))
  assert [q.get(before[29]+16+4*i) for i in range(8)]==[0x12340000+i for i in range(8)]
 print('PASS 7 loader ID/flags/ABI/displaced/stack-argument cases; counter preserved')
 

@@ -18,7 +18,7 @@ class CPU(m.Machine):
    self.r[rd]=((self.r[rt]<<(self.r[rs]&31)) if w&63==4 else self.r[rt]>>(self.r[rs]&31))&0xffffffff
    self.pc,self.next_pc=self.next_pc,self.next_pc+4;return
   super().step()
-def fresh(flags=3,damage=12):
+def fresh(flags=3,damage=12,bank=0x801c0000):
  c=CPU(m.words(x['code'],BASE),BASE,[0]*32);c.memory=defaultdict(int)
  for addr,w in c.code.items():c.put(addr,w)
  values={0x8014b270:0x8018661c,0x8014b262:64,0x8014ebc8:0x200,0x80133c4c:0x80100000,0x8014b27c:0x8018e41c,0x8014b280:0x8018d41c,0x8014b340:96,0x80133c34:0x8019c000,0x80133c38:0x8019a218,0x80133c44:0x8019ac28}
@@ -37,6 +37,7 @@ def fresh(flags=3,damage=12):
  c.put(CONTROL,3);c.put(CONTROL+4,2);c.put(CONTROL+72,7);c.put(CONTROL+84,1);c.put(CONTROL+92,1)
  c.put(RECEIPT,1);c.put(RECEIPT+4,7);c.put(RECEIPT+8,2)
  for i in range(16):c.put(CONTROL+8+i*4,0x80011000+i*4);c.put(RECEIPT+12+i*4,0x80011000+i*4)
+ c.put(n.CAPTURE+n.BANK_BASE_OFFSET,bank)
  for off,v in [(0,4),(4,1),(8,1),(32,4)]:c.put(n.CAPTURE+off,v)
  return c
 
@@ -65,6 +66,10 @@ def clearq(c):
  c.put(0x8014b668,0,1)
 
 def suite():
+ # Emitted queue pointers follow the authenticated captured bank, never C by fiat.
+ for bank in (0x801a0000,0x801c0000,0x801d0000):
+  c=fresh(bank=bank);start(c);assert run(c,'step')==0
+  assert any(c.get(0x8014b468+16*i+4)==bank+0x15b1 for i in range(32))
  c=fresh(0,0);c.put(CONTROL+8+15*4,0xdeadbeef);start(c);assert run(c,'step')==1 and c.get(RECEIPT)==4
  for addr,value,width in [(0x80133c38,0x8019a228,4),(0x80133c44,0x8019ac48,4),(0x8019a218+8,1,1),(0x8019a218+4,4,4),(0x80134020,10,2),(0x80134024,13,2),(n.CAPTURE+8,0,4),(0x8014b380,271,2)]:
   c=fresh();c.put(addr,value,width);before=dict(c.memory);assert run(c,'prepare')==0,(hex(addr),value)

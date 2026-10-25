@@ -9,7 +9,7 @@ P=Path(__file__).resolve().parents[1]/'music-cache/assembler.py'
 s=importlib.util.spec_from_file_location('ex_display_assembler',P);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
 STATE_BYTES=4864
 CODE_BASE=0x80202000;STATE_BASE=0x80217000;PAYLOAD_BASE=0x80219100
-CAPTURE=0x80219000;HEADER=4224;QUEUE=4304
+CAPTURE=0x80219000;BANK_BASE_OFFSET=36;HEADER=4224;QUEUE=4304
 # Request: two 12-byte Side {actor:u16,damage:u16,hp:u16,pad:u16,raw:u32};
 # display mask +24, recovery mask +28, receipt pointer +32, receipt generation +36,
 # pointer to private original descriptor238+palette544 payload +40.
@@ -37,6 +37,9 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  def writeabs(r,addr,width=4):a.li('t0',addr);st(r,0,'t0',width)
  def setabs(addr,v,width=4):a.li('t1',v);writeabs('t1',addr,width)
  def copy(dst,src,n):a.li('a0',dst);a.li('a1',src);a.li('a2',n);call('copy')
+ def bankaddr(r,offset):
+  # Called only after same-generation captured-bank validators succeed.
+  a.li(r,CAPTURE+BANK_BASE_OFFSET);ld(r,0,r);a.add(r,r,offset)
  def mask(r,n):a.i(12,r,r,n,'andi')
  # o32 frame: outgoing args16 + preserved s0..s5,ra28 + padding4.
  a.label('step');a.add('sp','sp',-48)
@@ -102,11 +105,11 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  ld('t1',2,'s5',2);ld('t2',RECOVERY,'s0');a.emit(m.R['s4']<<21|m.R['t2']<<16|m.R['t2']<<11|6,'srlv t2,t2,s4');mask('t2',1);ne('t2','zero','entry_positive');a.rr(35,'t1','zero','t1','subu');a.label('entry_positive');writeabs('t1',0x8014e978);ld('t1',0,'s5',2);writeabs('t1',0x8014e97c,2);setabs(0x8014e97e,0x37,2)
  for addr,val,w in [(0x80133ebc,1,1),(0x80133f40,0x110230d2,4),(0x80133ee0,0x38,1),(0x80133f78,0x10d830d7,4)]:setabs(addr,val,w)
  readabs('t1',0x8014b464);a.li('t2',0xfffffff8);a.rr(36,'t1','t1','t2','and');writeabs('t1',0x8014b464)
- ld('t1',2,'s5',2);eq('t1','zero','begin_zero');a.li('t1',1);st('t1',PHASE,'s0');a.li('a0',0x801c15b1);call('enqueue');eq('v0','zero','fault');jump('wait')
- a.label('begin_zero');a.li('t1',5);st('t1',PHASE,'s0');a.li('a0',0x801c16bf);call('enqueue');eq('v0','zero','fault') # No unproven SRW3-specific zero-damage sound allocation
+ ld('t1',2,'s5',2);eq('t1','zero','begin_zero');a.li('t1',1);st('t1',PHASE,'s0');bankaddr('a0',0x15b1);call('enqueue');eq('v0','zero','fault');jump('wait')
+ a.label('begin_zero');a.li('t1',5);st('t1',PHASE,'s0');bankaddr('a0',0x16bf);call('enqueue');eq('v0','zero','fault') # No unproven SRW3-specific zero-damage sound allocation
  jump('wait')
  a.label('gauge');ld('t1',SEEN,'s0');mask('t1',2);eq('t1','zero','wait');readabs('t1',0x8014b464);mask('t1',2);eq('t1','zero','wait');a.li('a0',0x31);a.li('a1',0);call(0x80058fb4);constcheck('v0',0x8018d6dc,'fault');a.mov('a1','v0');a.li('a0',0x1100);a.li('a2',0x10);call(0x80058af0);a.li('t1',2);st('t1',PHASE,'s0');jump('wait')
- a.label('number_start');a.li('a0',0x801c133a);call('enqueue');eq('v0','zero','fault');a.li('t1',3);st('t1',PHASE,'s0');jump('wait')
+ a.label('number_start');bankaddr('a0',0x133a);call('enqueue');eq('v0','zero','fault');a.li('t1',3);st('t1',PHASE,'s0');jump('wait')
  a.label('number');ld('t1',SEEN,'s0');mask('t1',1);eq('t1','zero','wait');readabs('t1',0x8014b464);mask('t1',1);eq('t1','zero','wait');a.li('a0',0x30);a.li('a1',0xe2);call(0x80058fb4);constcheck('v0',0x8018d6a0,'fault');a.mov('a1','v0');a.li('a0',0x1102);a.li('a2',1);call(0x80058af0);a.li('t1',4);st('t1',PHASE,'s0');st('zero',DELAY,'s0');jump('wait')
  a.label('zero');ld('t1',SEEN,'s0');mask('t1',4);eq('t1','zero','wait');readabs('t1',0x8014b464);mask('t1',1);eq('t1','zero','wait');a.li('t1',6);st('t1',PHASE,'s0');st('zero',DELAY,'s0');jump('wait')
  a.label('retire');a.li('t2',10);jump('retire_common');a.label('zero_retire');a.li('t2',1)
@@ -146,14 +149,14 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  a.li('t6',0)
  for reg in ['t4','t5']:
   eq(reg,'zero',f'{reg}_complete')
-  for idx,(lo,hi,bit) in enumerate([(0x801c133a,0x801c13f0,1),(0x801c15b1,0x801c1653,2),(0x801c16bf,0x801c16d1,4)]):
-   nxt=f'scan_{reg}_{idx}';a.li('t7',lo);a.rr(43,'t8',reg,'t7','sltu');ne('t8','zero',nxt);a.li('t7',hi);a.rr(43,'t8',reg,'t7','sltu');eq('t8','zero',nxt);a.li('t6',1);a.i(13,'v1','v1',bit,'ori');jump(f'{reg}_complete');a.label(nxt)
+  for idx,(lo,hi,bit) in enumerate([(0x133a,0x13f0,1),(0x15b1,0x1653,2),(0x16bf,0x16d1,4)]):
+   nxt=f'scan_{reg}_{idx}';bankaddr('t7',lo);a.rr(43,'t8',reg,'t7','sltu');ne('t8','zero',nxt);bankaddr('t7',hi);a.rr(43,'t8',reg,'t7','sltu');eq('t8','zero',nxt);a.li('t6',1);a.i(13,'v1','v1',bit,'ori');jump(f'{reg}_complete');a.label(nxt)
   jump('scan_bad');a.label(f'{reg}_complete')
  eq('t6','zero','scan_bad')
  a.label('scan_next');a.add('t0','t0',40);a.add('t3','t3',-1);ne('t3','zero','scan_row')
  a.li('t0',0x8014b468);a.li('t3',32);a.li('t2',255);a.label('scan_queue');ld('t1',1,'t0',1);eq('t1','t2','scan_queue_next');a.li('v0',1);ld('t4',4,'t0');a.li('t6',0)
- for idx,(lo,hi) in enumerate([(0x801c133a,0x801c13f0),(0x801c15b1,0x801c1653),(0x801c16bf,0x801c16d1)]):
-  nxt=f'queue_range_{idx}';a.li('t7',lo);a.rr(43,'t8','t4','t7','sltu');ne('t8','zero',nxt);a.li('t7',hi);a.rr(43,'t8','t4','t7','sltu');eq('t8','zero',nxt);a.li('t6',1);a.label(nxt)
+ for idx,(lo,hi) in enumerate([(0x133a,0x13f0),(0x15b1,0x1653),(0x16bf,0x16d1)]):
+  nxt=f'queue_range_{idx}';bankaddr('t7',lo);a.rr(43,'t8','t4','t7','sltu');ne('t8','zero',nxt);bankaddr('t7',hi);a.rr(43,'t8','t4','t7','sltu');eq('t8','zero',nxt);a.li('t6',1);a.label(nxt)
  eq('t6','zero','scan_bad');a.label('scan_queue_next');a.add('t0','t0',16);a.add('t3','t3',-1);ne('t3','zero','scan_queue');a.jr('ra');a.nop()
  a.label('scan_bad');# tail exit via controller frame; do not overwrite foreign state
  jump('fault')

@@ -31,16 +31,19 @@ def run(boot, original):
         eff=bytearray(original)
         if title: eff[0x19e0]=180
         eff=bytes(eff);out,report=m.transformed_copy(boot,eff)
-        assert len(out)==53859 and out[0x19e0]==eff[0x19e0]
-        assert out[0xcb0a:0xcb50]==eff[0xcb0a:0xcb50]
-        assert out[53826:]==eff[0xcb0a:0xcb17]+eff[0xcb3c:0xcb50]
-        stack=[123,0x4a90];pc,trace=walk_cleanup(out,0xcdf4,stack)
-        assert pc==0x4a90 and stack==[123]
-        assert trace==[(0x7b,2),(0xa,2),(0x7c,0),(0x61,3),(0x61,4),(0x81,0x1c),(0x7b,1),(0x7c,0),(0x7b,0),(8,None)]
-        stack=[456,0x4bfa];pc,trace=walk_cleanup(out,0xce44,stack)
-        assert pc==0x4bfa and stack==[456]
-        assert trace==[(0x61,3),(0x61,4),(0x81,0x1c),(0x7b,1),(0x7c,0),(0x7b,0),(8,None)]
-        assert not any(op in (0x76,0x70,0x69) for op,_ in trace)
+        assert len(out)==53826 and out[0x19e0]==eff[0x19e0]
+        assert out[0xcb0a:0xcb17]==eff[0xcb0a:0xcb17]
+        assert out[0xcb3c:0xcb50]==eff[0xcb3c:0xcb50]
+        assert out[0xcdf4:0xcdf7]==eff[0xcdf4:0xcdf7]
+        assert out[0xce44:0xce47]==eff[0xce44:0xce47]
+        assert out[53826:]==b''
+        for effect,main,ret in ((0x4d,0x46b5,0x46c0),(0x4e,0x4a85,0x4a90)):
+            assert all(m.effect_route(out,effect,r)==main for r in (False,True))
+            stack=[123,ret];pc,trace=walk_cleanup(out,0xcb17,stack)
+            assert pc==ret and stack==[123]
+            assert trace==[(0x61,3),(0x61,4),(0x81,0x1c),(0x7b,1),(0x7c,0),(0x7b,0),(8,None)]
+            assert not any(op in (0x76,0x70,0x69) for op,_ in trace)
+        assert m.effect_route(out,0x4f)==m.effect_route(eff,0x4f)==0x4be8
         cases+=2
         print(('title+' if title else '')+'cutin SHA256 '+report['output_sha256'])
     for off in (0,0x19e0,0xcb0a,0xcb17,0xcb3c,0xcdf4,0xce44,len(original)-1):
@@ -56,8 +59,7 @@ def run(boot, original):
     try:m.transformed_copy(bytes(bad),original)
     except ValueError:cases+=1
     else:raise AssertionError('Wrong executable accepted')
-    assert m.relative_branch(0xce44,0xce69)==bytes((3,0x24,0))
-    assert m.relative_branch(0xcdf4,53826)==bytes((3,0x4d,4))
+    assert m.relative_branch(0xcb17,0xcb3c)==bytes((3,0x24,0))
     print(str(cases)+' bounded flow/rejection checks passed; no runtime/media verification')
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--boot',type=Path,required=True);p.add_argument('--map-eff',type=Path,required=True);a=p.parse_args();run(a.boot.read_bytes(),a.map_eff.read_bytes())
