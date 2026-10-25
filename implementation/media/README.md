@@ -1,11 +1,37 @@
-# EX媒体への組込み計画（読取専用）
+# EX媒体への組込み計画と新規出力専用writer
 
-`plan_media.py` は原Track1/2/CUEの全SHA256、承認したBUILD.jsonのhash、原BOOT、core/wrapperを照合し、変更sectorのhash一覧を計算する。apply・CHD生成・元媒体への書込み機能はない。
+`plan_media.py` は原Track1/2/CUEの全SHA256、レビュー対象BUILD.jsonのhash、原BOOT、core/wrapperを照合し、変更sectorのhash一覧を計算する。CLIは読取専用。`apply_media.py` は同じ内部sector生成処理を使い、明示的に指定した**新規ディレクトリだけ**へBIN/CUEを作る。CHD生成、エミュレータ実行、Drive操作は含まない。
 
-原ISOの所有範囲を照合した候補領域：WRAP.EXE `232484..232502`、SKIP.BIN `232503..232534`。元の最終data sector `232633` にはparity例外があるため不変で保持する。元BOOT・Track2音声・既存ファイルLBAは変更しない。rootの新2項目とSYSTEMのBOOT名、任意のナレーション分岐だけが追加core以外の変更対象。
+## 現在の対象
 
-2026-10-25の原媒体でdry planを実行した。ナレーションredirect込み57sector、root空き566 bytes、全入力不変。全data sectorの検証ではなく、ディレクトリ・BOOT・対象scenario・新割当候補sectorの確認である。
+新領域はWRAP.EXE `232484..232502`、SKIP.BIN `232503..232534`。元の最終data sector `232633` はparity例外があるため、そのまま保持する。既存ファイルのLBA、Track2音声、CUEとその他raw sectorは保全する。
 
-`sector_math.py` はSRW3自作sector数学をEX側へ独立複製したもの。`test_plan.py` は別のECC計算との9個の合成sector比較、root元record保全と重複拒否を確認する。実CHD・実ゲーム確認ではない。
+- root新2項目、SYSTEMのBOOT名、wrapper/core。
+- 任意のプロローグ・ナレーション分岐変更（`--narration`）。既存dry planは57sector。
+- 任意のEX専用タイトル変更（`--stage-title`）。ナレーション込みの既存dry planは60sector。タイトル付きwrapperのBOOT hashと`TITLE_BOOT.bin`、`TITLE_MAP_EFF.bin`を再照合する。元BOOT不変との旧説明はこのオプションには当てはまらない。
+- root空き566 bytes。原媒体dry planは限定されたディレクトリ・対象ファイル・新領域を確認したもので、全data sectorのparity正常を主張しない。
 
-将来applyを実装する場合も、新しい出力だけを作り、変更sector集合一致、逆復元hash、元ファイル保持、CHD verifyと再抽出一致を確認してから配布候補にする。戦闘スキップ・タイトル・MAP兵器cut-inはこの計画に含まれていない。
+戦闘スキップは統合先coreが別途レビューされるまで未組込み。MAP兵器cut-inも未組込み。このwriterの追加だけで実装・実機確認済みとはしない。EXタイトルの静的範囲・未確認事項は`../../analysis/presentation/STAGE_TITLE.md`を参照。
+
+## 新規出力の必須照合
+
+`apply_media.py`には元Track1/2/CUE、coreディレクトリ、保存済みplan JSON、**そのplanとBUILDの期待SHA256**、新規出力先を明示する。
+
+1. planそのもののhashを照合し、共有generatorが再生成するplan全文と一致させる。
+2. sector集合・各変更前後hashを照合する。入力はreadonly/no-followの通常ファイル。入力・artifactのhashとinode/size/mtime/ctimeを記録する。
+3. 既存出力先やsymlinkを拒否。各出力ファイルはexclusive/no-follow作成のみ。元入力への上書き経路なし。
+4. Track1を順次コピーし、レビュー済みsectorだけ置換。全原本hash・全出力hash・逆復元hashを計算する。
+5. 出力全体を再読込して変更sector集合完全一致と、変更を戻した全Track1のSHAが原本SHAに一致することを検証。最終parity例外sectorをbyte-identicalで保持する。
+6. Track2とCUEは無変更コピーして再読込hash照合。CUEが実際の2入力track名を参照することを確認する。
+7. 全入力・artifactの不変を再検証し、`PLAN.json`と`MANIFEST.json`を保存・再読込する。
+
+失敗した新規ディレクトリは調査用に残り、自動削除・再利用しない。manifest成功だけが媒体候補であり、ゲームのruntime成功やCHD検証の意味ではない。CHD化を行う場合は別工程でverifyと再抽出一致を確認する。
+
+## 検証（合成fixtureのみ）
+
+- `test_plan.py`：独立ECC計算と9合成sectorの比較、root元record保全、重複拒否。
+- `test_apply.py`：小さな合成BIN/CUEの出力→全再読込→逆復元、音声/CUE保全、意図的な最終parity例外保全。
+- 負例9件：既存出力、plan hash不一致、symlink出力/入力/親、原本不一致、sector hash不一致・余分sector、書込み後の改変。
+- 合成end-to-end試験ではplannerと原本identity定数をfixture用にmockする。production CLIにidentity overrideはない。実ゲーム媒体は開かない。
+
+このsource準備では実媒体の生成・CHD化・新ソフト導入を実施していない。
