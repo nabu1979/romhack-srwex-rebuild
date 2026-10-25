@@ -31,3 +31,11 @@ EX原caller/allocator/完了命令を使う合成モデルで、A→B→A、padd
 `implementation/build_core.py` は原版BOOTのhashを照合し、音楽部品とプロローグcallbackだけを結合する。原callbackを保持しtask pointerのみ差替え候補にする。core `822d350fe8df286298a7d2a45015cf8f07c2b46c32276a8ff44a94dfaf24a000`（65,536 bytes）、wrapper `cbcd07a513e7ccb385ad3c1fda47e5995a54f01d3038257ef9fd7f4376b95912`（38,912 bytes）。元ROMは変更せず、出力は私的領域で全量読戻し確認した。
 
 これは未完成の統合準備物。ナレーションredirectは別のscenario recipe、戦闘skipとタイトルは未統合。ゲーム実動や完成配布物として扱わない。
+
+## 原版短絡経路と未設置制御部
+
+EXの計算後D0には元から短絡分岐があり、3つの処理を省略して元の共有後処理へ合流する。原条件のまま残る89/0Eの資源/状態更新や、EX固有の結果確定へ直接飛ばさない。[未設置制御部](../analysis/battle-skip/README.md)は元計算receiptとexact D0分岐だけをモデル確認した。
+
+**入力issuerとHP表示が揃っていないため設置不可。** prefix一致だけを入力の真正性とせず、原prompt/menu、release/press、cancel、actor/recipient条件を独立に確認する。未分類技能を通常flagだけで許可しない。制御部を現在のcoreへ混ぜていない。
+
+[EX固有ステージタイトル候補](../analysis/presentation/STAGE_TITLE.md)は原sprite演出を保つ。任意title recipe込みのwrapper CRCと原BOOT preimageの非重複を確認し、媒体dry planは60sector候補まで。媒体書込み・ゲーム確認は未実施。
