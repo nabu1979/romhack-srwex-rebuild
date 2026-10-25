@@ -41,6 +41,12 @@
 
 会話ウィンドウ変更と英語タイトル除外は対象外。本人指示により、試用待ちを進行条件にせず承認済み作業を継続する。
 
+## 受付後の切分け用v3
+
+[v3診断候補](DIAGNOSTIC_CANDIDATE.md)はv2の変更内容を維持し、専用追加RAMに最初の受付後の拒否理由を残す。タイトル/fade/索引の新変更は含めない。rendererに診断表示を追加せず、ゲームguardを緩めない。診断OFFで5成果物がv2とbyte一致、ONのABI・記録固定・書込み範囲を独立確認した。
+
+CHD verify・両track再展開全byte一致・61sector逆復元原SHA一致後、非公開agent-workへ保存し全partと説明/manifestの全byte読戻しを確認。本人はステート共有を了承したが、まだ取得・実動確認していない。読出し器は公式DuckStation v92形式に限定し、合成入力で4圧縮方式を検証。実ステート未確認を保持する。
+
 ## 検証の範囲
 
 原BOOTのSHAと各hook preimage、core内コード/状態/5MiB音楽領域の非重複、8MiB bootstrap、合成MIPSの分岐・load delay・ABI・取消・繰返し・正常/故障経路を確認した。rendererと結果確定glueを実際の生成コードで接続したモデルにより、復元frameから元commitが一度だけ実行されることを確認した。原ゲーム処理・GPU・CD/DMA・SPUの一部は明示したstubであり、エミュレーター試験の代わりではない。

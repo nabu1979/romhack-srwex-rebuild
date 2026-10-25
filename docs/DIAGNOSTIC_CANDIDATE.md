@@ -18,4 +18,8 @@
 
 ## 状態
 
-診断ソースを実装・検証中。媒体生成・Drive保存・本人試用は未実施。正式なhashと読戻し結果が確定するまでは配布済みとは扱わない。
+診断ソースcommit `338d43844d58d772474dd030e986aded783dcbd6`。診断OFFでv2の5成果物が完全byte一致、診断ONのABI・最初の拒否固定・専用領域・26 hook非重複を独立確認した。CHD生成・verify・両track再展開全byte一致・61sector差分の逆復元原SHA一致まで確認。非公開Drive agent-workへ4分割と説明・manifestを保存し、全内容を再読込みしてSHA256一致を確認。本人試用・ステート取得は未実施。
+
+`SRWEX_candidate_v3_diagnostic.chd`：347249704 bytes、SHA256 `d9a00fd78ed36d3cf85d089f14b6c1082016f0883582c7fe9f243e10258aa9bc`。
+
+[記録形式](../analysis/battle-skip/DIAGNOSTICS.md)、[読出し方法と対応形式](SKIP_DIAGNOSTIC_EXTRACTION.md)。
