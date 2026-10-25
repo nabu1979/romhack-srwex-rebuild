@@ -3,7 +3,7 @@ import importlib.util,sys,json
 from pathlib import Path
 sys.dont_write_bytecode=True
 from prologue_callback import generate
-MODEL=Path(__file__).resolve().parents[3]/'srw-chd-20261024/analysis/ps1-ui/opening-telop/native-fastforward-review/mips_model.py'
+MODEL=Path(__file__).resolve().parents[2]/'implementation/loader/mips_model.py'
 s=importlib.util.spec_from_file_location('model',MODEL);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
 def run(held,pressed,pc,count=16,signal_at=None):
  blob,rows,labels=generate();regs=list(range(32));regs[28]=0x80133c00;regs[29]=0x801f0000;regs[31]=0x80000100

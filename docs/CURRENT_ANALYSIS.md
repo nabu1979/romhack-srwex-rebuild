@@ -16,7 +16,7 @@
 
 [自作sourceと契約](../analysis/music-cache/README.md)。EXの2つのmusic read、allocator、正常no-decode完了を個別preimageで同定して部品を実装した。元低RAM宛先・SDK/SPU・画像処理は変更しない。
 
-EX原caller/allocator/完了命令を使う合成モデルで、A→B→A、padding、元state差分、古いjob拒否、busy順序、範囲外fallback、世代overflowを確認。実CD DMA/SPU・実音声の試験ではない。全core統合はまだ行っていない。
+EX原caller/allocator/完了命令を使う合成モデルで、A→B→A、padding、元state差分、古いjob拒否、busy順序、範囲外fallback、世代overflowを確認。実CD DMA/SPU・実音声の試験ではない。音楽部品と3群のプロローグ限定callbackを、領域衝突・元BOOT preimage確認付きで64KiB coreへ統合した。まだ媒体へ組み込まず、戦闘skip・ステージタイトルは含めない。
 
 ## ローダー部品
 
@@ -25,3 +25,9 @@ EX原caller/allocator/完了命令を使う合成モデルで、A→B→A、padd
 ## 次の判断
 
 特殊技能の原処理保全と表示所有権が判明するまで戦闘skipを媒体へ組み込まない。プロローグはEXの3群と別用途callbackを区別して調査中。既存画像処理はそのままとする。
+
+## 私的な初期core
+
+`implementation/build_core.py` は原版BOOTのhashを照合し、音楽部品とプロローグcallbackだけを結合する。原callbackを保持しtask pointerのみ差替え候補にする。core `822d350fe8df286298a7d2a45015cf8f07c2b46c32276a8ff44a94dfaf24a000`（65,536 bytes）、wrapper `cbcd07a513e7ccb385ad3c1fda47e5995a54f01d3038257ef9fd7f4376b95912`（38,912 bytes）。元ROMは変更せず、出力は私的領域で全量読戻し確認した。
+
+これは未完成の統合準備物。ナレーションredirectは別のscenario recipe、戦闘skipとタイトルは未統合。ゲーム実動や完成配布物として扱わない。

@@ -25,7 +25,7 @@ The pure transform changes exactly20 bytes. Candidate scenario hash: `f80ed29d5d
 
 The extra updates require: R1 held, neither START nor circle pressed/held,16 active thread records, no pending signal, one of the three exact normal-input operand pointers, and remaining budget. Maximum is6 updates per callback. Original baseline is one update; do not describe this as measured3x EX speed. Signal ends further updates immediately, and rendering happens once. All original calls use EX-resolved targets. Other controller PCs, including mode34, take one update.
 
-`test_prologue_callback.py` uses the existing self-authored SRW3 minimal MIPS-I model by explicit relative source path; it includes branch/load delays and stubbed original callees.26 synthetic cases pass: three normal-input states, R1 on/off, skip conflicts, signal after updates1/2/5, unknown PC,15-thread exclusion, callee-saved/stack preservation and no model load hazards. It is not game execution or a complete renderer test. The model dependency must be copied/pinned as self-authored source before portable repository tests are claimed.
+`test_prologue_callback.py` uses the existing self-authored SRW3 minimal MIPS-I model copied and pinned under `implementation/loader/mips_model.py`; it includes branch/load delays and stubbed original callees.26 synthetic cases pass: three normal-input states, R1 on/off, skip conflicts, signal after updates1/2/5, unknown PC,15-thread exclusion, callee-saved/stack preservation and no model load hazards. It is not game execution or a complete renderer test. The test uses only that in-repository model and its own emitter; no sibling SRW3 workspace is required.
 
 ## Stage-title differences / next boundary
 

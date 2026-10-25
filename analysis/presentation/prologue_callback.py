@@ -69,3 +69,23 @@ def generate(base=0x80206000):
 if __name__=='__main__':
  b,rs,ls=generate();print(len(b),END-START,ls)
  for r in rs:print(f"{r['pc']:08x} {r['word']:08x} {r['asm']}")
+
+BOOT_SHA='9cdc5cd2a63540d62a8f9c2edaa837eea6e06fb30580777a989f393f1e106f7b'
+ORIGINAL_CALLBACK_START=0x800e338c
+ORIGINAL_CALLBACK_END=0x800e352c
+ORIGINAL_CALLBACK_SHA='8451f8289ce35f4bb626e27a61402f2d40d9a0bfbda7a1bbe797aabf720ce36d'
+TASK_POINTER_SITE=0x8011b884
+
+def validate_original(boot):
+ require(sha(boot)==BOOT_SHA,'Exact EX BOOT required')
+ offset=lambda pc:pc-0x80010000+2048
+ require(sha(boot[offset(ORIGINAL_CALLBACK_START):offset(ORIGINAL_CALLBACK_END)])==ORIGINAL_CALLBACK_SHA,'Original callback identity')
+ require(struct.unpack_from('<I',boot,offset(TASK_POINTER_SITE))[0]==ORIGINAL_CALLBACK_START,'Original task15 pointer')
+ # Startup GP; handler installs task pointer; callback read/call contracts.
+ gates={0x8004d598:0x3c1c8013,0x8004d59c:0x279c3c00,
+        0x800e9510:0x8c45b884,0x800e9518:0x0c018a16,
+        0x800e33e8:0x9442d6f4,0x800e3434:0x0c038fcc,
+        0x800e3458:0x0c038e43,0x800e3460:0x0c038dac,
+        0x800e3468:0x0c038e8b,0x800e34e4:0x0c039f8f}
+ for pc,value in gates.items():require(struct.unpack_from('<I',boot,offset(pc))[0]==value,'EX contract preimage '+hex(pc))
+ return {'original_callback_sha256':ORIGINAL_CALLBACK_SHA,'pointer_site':TASK_POINTER_SITE,'pointer_before':ORIGINAL_CALLBACK_START,'original_code_retained':True}
