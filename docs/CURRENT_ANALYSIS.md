@@ -74,3 +74,7 @@ CHD verify・両track再展開全byte一致・61sector逆復元原SHA一致後�
 - `implementation/media/`：計画と新規媒体出力。
 
 未知の特殊技能を通常flagだけで対応済みにしない。実機確認前に「完成」「全map/全技能対応」としない。
+
+## 残項目との統合ソース
+
+v5の修正後、タイトル人物抑止・fade・MAP開始索引を同時に組み合わせたCORE／wrapperと読取専用媒体計画を確認した。23 source hash・7部品再emit・34 hook・領域・認証CRC一致を独立レビュー。診断は索引と排他でOFF。新CHD／配布なし、実動未確認。[統合確認](INTEGRATED_SOURCE_CHECKPOINT.md)を参照。
