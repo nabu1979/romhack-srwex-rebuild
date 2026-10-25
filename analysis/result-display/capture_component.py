@@ -11,6 +11,7 @@ EPOCH=0;AUTH=4;CAPTURED=8;ARMED=12;SUCCESS=16;COUNT=20;LATCH=24;OPERAND=28;CAPTU
 ORIGINAL=0x8009F068;RAW=0x801002A4;SYNC=0x800FE7C4;VM=0x80133E88
 
 BANK=0x801C0000  # Legacy test fixture base only; never a runtime assumption.
+PAYLOAD_BYTES=838
 BANK_BYTES=53826
 LOW_RAM_START=0x80010000;LOW_RAM_END=0x80200000
 CRITICAL_RANGES=((0,0x24),(0x528,0x544),(0x133A,0x133A+182),(0x15B1,0x15B1+162),(0x16BF,0x16BF+18))
@@ -75,8 +76,24 @@ def emit(bank_crc32, critical_words, bank_bytes=BANK_BYTES, *, diagnostics=False
  a.li('a0',0);call(SYNC);ne('v0','zero','finish');call('bank_valid');eq('v0','zero','finish')
  ld('t0',EPOCH);ne('t0','s1','finish');ld('t0',AUTH);check('t0',1,'finish');ld('t0',ARMED);check('t0',1,'finish')
  a.li('t0',VM);ld('t0',0,'t0');ne('t0','s2','finish');ld('t0',SUCCESS);check('t0',1,'finish');ld('t0',COUNT);check('t0',1,'finish')
+ # Same-epoch natural HP metadata belongs to descriptor bank3, not bank0.
+ # Exact table pointers and registered extents are authenticated before copying.
+ for addr,value,width in [(0x8014B27C,0x8018E41C,4),(0x8014B280,0x8018D41C,4),(0x8014B2C0,0,2),(0x8014B340,96,2)]:
+  a.li('t0',addr);ld('t1',0,'t0',width);check('t1',value,'finish')
+ for totaladdr,capaddr,countaddr,minimum,maxcap,start in [(0x8014B298,0x8014B266,0x8014B300,198,512,0),(0x8014B29A,0x8014B268,0x8014B380,272,2048,96)]:
+  a.li('t0',totaladdr);ld('t1',0,'t0',2);a.li('t0',capaddr);ld('t2',0,'t0',2);a.li('t0',countaddr);ld('t3',0,'t0',2)
+  a.i(11,'t4','t3',minimum,'sltiu');ne('t4','zero','finish')
+  a.add('t3','t3',start);a.rr(43,'t4','t1','t3','sltu');ne('t4','zero','finish')
+  a.rr(43,'t4','t2','t1','sltu');ne('t4','zero','finish');a.li('t4',maxcap);a.rr(43,'t4','t4','t2','sltu');ne('t4','zero','finish')
  a.li('t0',0x8018EE02);a.li('t1',PAYLOAD);a.li('t2',238);call('copy')
  a.li('t0',0x8018D4DC);a.li('t1',PAYLOAD+238);a.li('t2',544);call('copy')
+ a.li('t0',0x8018E42A);a.li('t1',PAYLOAD+782);a.li('t2',56);call('copy')
+ # Only the independently proven singleton closure is admitted; future chains
+ # remain original-animation fallback rather than following unowned rows.
+ for label,offset,count in [('digits',0,17),('zero',782,4)]:
+  a.li('t0',PAYLOAD+offset+12);a.li('t1',count);a.label('chain_'+label)
+  ld('t2',0,'t0',2);ne('t2','zero','finish');a.add('t0','t0',14);a.add('t1','t1',-1);ne('t1','zero','chain_'+label)
+
  # A later invalidation can never leave this same-epoch payload admitted.
  ld('t0',EPOCH);ne('t0','s1','finish');ld('t0',AUTH);check('t0',1,'finish');st('s1',CAPTURE_EPOCH);a.li('t0',1);st('t0',CAPTURED)
  a.label('finish');dm.event(a,2,diagnostics);st('zero',ARMED);ld('v0',36,'sp');ld('v1',40,'sp');epilogue()

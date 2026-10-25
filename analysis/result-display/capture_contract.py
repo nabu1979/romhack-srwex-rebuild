@@ -1,4 +1,5 @@
-"""EX-only executable specification, NOT a deployable MIPS hook.
+"""Historical pre-v5 EX executable specification, NOT the current MIPS contract.
+Current bank3/838-byte runtime rules are in capture_component.py.
 No media reader, image parser, external calls or original assets. Integration
 must bind the original VM/StoreImage/DrawSync and bank lifetime observations.
 """

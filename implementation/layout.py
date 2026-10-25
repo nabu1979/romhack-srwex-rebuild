@@ -22,7 +22,7 @@ DATA = {
     'music_generations': (0x80214100, 0x80214120),
     'battle_receipt': (0x80216000, 0x80216060),
     'display_receipt': (0x80216100, 0x80216200),
-    'display_state': (0x80217000, 0x80218300),
+    'display_state': (0x80217000, 0x80218400),
     'capture_state': (0x80219000, 0x80219100),
     'capture_payload': (0x80219100, 0x80219500),
     'index_state': (0x8021E000, 0x8021E100),

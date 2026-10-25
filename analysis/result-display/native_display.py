@@ -9,12 +9,13 @@ _dp=Path(__file__).resolve().parents[1]/'battle-skip/diagnostics.py'
 _ds=importlib.util.spec_from_file_location('ex_display_diagnostics',_dp);_dm=importlib.util.module_from_spec(_ds);_ds.loader.exec_module(_dm)
 P=Path(__file__).resolve().parents[1]/'music-cache/assembler.py'
 s=importlib.util.spec_from_file_location('ex_display_assembler',P);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
-STATE_BYTES=4864
+STATE_BYTES=5120
+ZERO_META=4816  # 56-byte backup of original descriptor bank3 rows1..4
 CODE_BASE=0x80202000;STATE_BASE=0x80217000;PAYLOAD_BASE=0x80219100
 CAPTURE=0x80219000;BANK_BASE_OFFSET=36;HEADER=4224;QUEUE=4304
 # Request: two 12-byte Side {actor:u16,damage:u16,hp:u16,pad:u16,raw:u32};
 # display mask +24, recovery mask +28, receipt pointer +32, receipt generation +36,
-# pointer to private original descriptor238+palette544 payload +40.
+# pointer to private original descriptor238+palette544+zero-descriptor56 payload +40.
 REQUEST_BYTES=44
 PHASE=0;TICKS=4;DELAY=8;SEEN=12;SIDE=16;MASK=20;RECOVERY=24
 REQUEST=32;GLOBALS=80;RESULTS=144;SELECTED=160;POOL=176;META=2736
@@ -88,6 +89,7 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  a.add('a0','s0',REQUEST);a.mov('a1','s1');a.li('a2',REQUEST_BYTES);call('copy')
  copy(state_base+POOL,0x8018661c,2560)
  copy(state_base+QUEUE,0x8014b468,512)
+ copy(state_base+ZERO_META,0x8018e42a,56)
  copy(state_base+META,0x8018ee02,238);copy(state_base+META+238,0x8018d4dc,544);copy(state_base+META+782,0x8019e000,544)
  a.li('a0',0);call('lease_globals');off=sum(n for _,n in LEASED)
  readabs('t1',0x8014b464);mask('t1',7);st('t1',GLOBALS+off,'s0')
@@ -99,6 +101,7 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  # Install same-epoch naturally captured EX metadata; no pixels copied.
  ld('s4',REQUEST+40,'s0');a.li('a0',0x8018ee02);a.mov('a1','s4');a.li('a2',238);call('copy')
  a.li('a0',0x8018d4dc);a.add('a1','s4',238);a.li('a2',544);call('copy')
+ a.li('a0',0x8018e42a);a.add('a1','s4',782);a.li('a2',56);call('copy')
  a.li('a0',0x8019e000);a.add('a1','s4',238);a.li('a2',512);call('copy')
  # Exact original task reset routine; callee-saved loop registers survive original ABI.
  a.li('s4',0x8018661c);a.li('s5',64);a.label('reset_pool');a.mov('a0','s4');call(0x80058134);a.add('s4','s4',40);a.add('s5','s5',-1);ne('s5','zero','reset_pool')
@@ -123,6 +126,7 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  a.li('a0',1);call('lease_globals');off=sum(n for _,n in LEASED)
  readabs('t1',0x8014b464);a.li('t2',0xfffffff8);a.rr(36,'t1','t1','t2','and');ld('t2',GLOBALS+off,'s0');a.rr(37,'t1','t1','t2','or');writeabs('t1',0x8014b464)
  setabs(0x80153c4c,0);readabs('t1',0x8014b260,2);a.li('t2',0xfffe);a.rr(36,'t1','t1','t2','and');writeabs('t1',0x8014b260,2)
+ copy(0x8018e42a,state_base+ZERO_META,56)
  copy(0x8018ee02,state_base+META,238);copy(0x8018d4dc,state_base+META+238,544);copy(0x8019e000,state_base+META+782,544)
  a.li('t1',15);st('t1',28,'s0');a.li('t1',7);st('t1',PHASE,'s0');jump('wait') # one frame for original CLUT restoration
  a.label('miss_only');a.li('t1',7);st('t1',PHASE,'s0');ld('t0',REQUEST+32,'s0');a.li('t1',4);st('t1',0,'t0');a.li('v0',1);jump('return')
@@ -178,10 +182,16 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  a.li('t0',0x8014b468);a.li('t3',32);a.li('t2',255);a.label('check_queue');ld('t1',1,'t0',1);ne('t1','t2','preflight_no');a.add('t0','t0',16);a.add('t3','t3',-1);ne('t3','zero','check_queue')
  # Exact EX bank tables and capacities: independently decoded EX layout.
  diag(0xB8)
- for addr,value,width in [(0x8014b27c,0x8018e41c,4),(0x8014b280,0x8018d41c,4),(0x8014b2ba,0,2),(0x8014b340,96,2),(0x80133c34,0x8019c000,4)]:
+ for addr,value,width in [(0x8014b27c,0x8018e41c,4),(0x8014b280,0x8018d41c,4),(0x8014b2c0,0,2),(0x8014b340,96,2),(0x80133c34,0x8019c000,4)]:
   readabs('t1',addr,width);constcheck('t1',value,'preflight_no')
- for off,minimum in [(154,198),(56,198),(6,198),(288,272),(58,368),(8,368)]:
+ for off,minimum in [(160,198),(56,198),(288,272),(58,368)]:
   readabs('t1',0x8014b260+off,2);a.i(11,'t2','t1',minimum,'sltiu');ne('t2','zero','preflight_no')
+ # Original allocation capacities; installed extents must stay within them.
+ for off,value in [(6,512),(8,2048)]:
+  readabs('t1',0x8014b260+off,2);a.li('t2',value);a.rr(43,'t3','t2','t1','sltu');ne('t3','zero','preflight_no')
+ for count,total,capoff,start in [(160,56,6,0),(288,58,8,96)]:
+  readabs('t1',0x8014b260+count,2);a.add('t2','t1',start);readabs('t1',0x8014b260+total,2)
+  a.rr(43,'t3','t1','t2','sltu');ne('t3','zero','preflight_no');readabs('t2',0x8014b260+capoff,2);a.rr(43,'t3','t2','t1','sltu');ne('t3','zero','preflight_no')
  readabs('t1',0x8014d710);mask('t1',0x2000);ne('t1','zero','preflight_no')
  a.li('v0',1);a.jr('ra');a.nop();a.label('preflight_no');diag(0xFFFF);a.li('v0',0);a.jr('ra');a.nop()
  # Identity recheck at lease time; postlude may have changed resources but
@@ -203,7 +213,12 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  a.label('capture_ready')
  readabs('t1',CAPTURE+4);constcheck('t1',1,'capture_no');readabs('t1',CAPTURE+8);constcheck('t1',1,'capture_no')
  readabs('t1',CAPTURE);eq('t1','zero','capture_no');ld('t2',4184,'s0');ne('t1','t2','capture_no')
- readabs('t2',CAPTURE+32);ne('t1','t2','capture_no');a.li('v0',1);a.jr('ra');a.nop()
+ readabs('t2',CAPTURE+32);ne('t1','t2','capture_no')
+ # Only the proven complete21-row closure is admitted; nonzero chains fallback.
+ for name,offset,count in [('number',0,17),('zero',782,4)]:
+  a.li('t0',payload_base+offset+12);a.li('t2',count);a.label('capture_chain_'+name)
+  ld('t1',0,'t0',2);ne('t1','zero','capture_no');a.add('t0','t0',14);a.add('t2','t2',-1);ne('t2','zero','capture_chain_'+name)
+ a.li('v0',1);a.jr('ra');a.nop()
  a.label('capture_no');a.li('v0',0);a.jr('ra');a.nop()
  # prepare(a0 control96,a1 receipt256): header belongs to lifecycle wrapper.
  # Only private state and receipt payload+76 are written, never game state.
@@ -294,7 +309,7 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  a.label('global_spans')
  for addr,n in LEASED:a.emit(addr,'.word global address');a.emit(n,'.word global size')
  code=a.finish()
- spans=[(code_base,len(code)),(state_base,STATE_BYTES),(payload_base,782)]
+ spans=[(code_base,len(code)),(state_base,STATE_BYTES),(payload_base,838)]
  for i,(start,size) in enumerate(spans):
   if not (0x80200000<=start<start+size<=0x80800000):raise ValueError('8MiB expansion owner range')
   for old_start,old_size in spans[:i]:

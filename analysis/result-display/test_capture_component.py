@@ -15,7 +15,7 @@ def stub(pc,return_value,calls=0):
   a.li('a0',RECT);a.li('a1',0x8018701C);a.j(x['entries']['raw_observer'],True);a.nop()
  a.li('v0',return_value);a.li('v1',0x12345678);a.lw('ra',16,'sp');a.nop();a.add('sp','sp',24);a.jr('ra');a.nop();return a.finish()
 
-def case(calls=1,rawret=0,syncret=0,deferred=False,epoch=0,operand=0x801C000F,rect=(832,0,86,256),binding=True,epoch_change=False,bank_ok=True,base=c.BANK):
+def case(calls=1,rawret=0,syncret=0,deferred=False,epoch=0,operand=0x801C000F,rect=(832,0,86,256),binding=True,epoch_change=False,bank_ok=True,base=c.BANK,metadata_bad=None):
  code=m.words(x['code'],c.CODE)
  code[x['entries']['bank_valid']]=0x08000000|((0x803f0000>>2)&0x3ffffff);code[x['entries']['bank_valid']+4]=0
  code.update(m.words(stub(0x803f0000,1 if bank_ok else 0),0x803f0000))
@@ -30,10 +30,15 @@ def case(calls=1,rawret=0,syncret=0,deferred=False,epoch=0,operand=0x801C000F,re
  q.put(operand,0x1d,1);q.put(operand+1,0,1)
  for i,v in enumerate(rect):q.put(RECT+2*i,v,2)
  expected=[]
- for payload_base,n in [(0x8018EE02,238),(0x8018D4DC,544)]:
-  b=bytes((i*17+n)%256 for i in range(n));expected.append(b)
+ for payload_base,n in [(0x8018EE02,238),(0x8018D4DC,544),(0x8018E42A,56)]:
+  b=bytearray((i*17+n)%256 for i in range(n))
+  if n in (238,56):
+   for j in range(n//14):b[j*14+12:j*14+14]=b"\0\0"
+  expected.append(b)
   for i,v in enumerate(b):q.put(payload_base+i,v,1)
- limit=20000
+ for addr,value,width in [(0x8014B27C,0x8018E41C,4),(0x8014B280,0x8018D41C,4),(0x8014B2C0,0,2),(0x8014B340,96,2),(0x8014B298,199,2),(0x8014B266,512,2),(0x8014B300,199,2),(0x8014B29A,976,2),(0x8014B268,2048,2),(0x8014B380,272,2)]:q.put(addr,value,width)
+ if metadata_bad:q.put(*metadata_bad)
+ limit=25000
  while q.pc!=END and limit:
   if q.pc==c.ORIGINAL:assert q.r[4:8]==incoming
   if epoch_change and q.pc==c.SYNC:q.put(c.STATE+c.EPOCH,epoch+2)
@@ -42,10 +47,10 @@ def case(calls=1,rawret=0,syncret=0,deferred=False,epoch=0,operand=0x801C000F,re
  assert q.r[16:24]==before and q.r[29]==0x801ff000 and q.r[28]==0x80133c00
  assert q.r[2]==0xD002 and q.r[3]==0x12345678
  assert q.get(c.STATE+c.ARMED)==0
- yes=(calls==1 and rawret==0 and syncret==0 and epoch<0xffffffff and operand in(base+0xF,base+0x534) and rect==(832,0,86,256) and binding and not epoch_change and bank_ok)
+ yes=(calls==1 and rawret==0 and syncret==0 and epoch<0xffffffff and operand in(base+0xF,base+0x534) and rect==(832,0,86,256) and binding and not epoch_change and bank_ok and metadata_bad is None)
  assert bool(q.get(c.STATE+c.CAPTURED))==yes,(calls,rawret,syncret,deferred,yes,[q.get(c.STATE+i) for i in range(0,44,4)]) 
  if yes:
-  assert bytes(q.get(c.PAYLOAD+i,1) for i in range(782))==b''.join(expected)
+  assert bytes(q.get(c.PAYLOAD+i,1) for i in range(c.PAYLOAD_BYTES))==b''.join(expected)
   assert q.get(c.STATE+c.BASE)==base and q.get(c.STATE+c.CANDIDATE)==0
  assert sum(1 for pc in q.executed if pc==c.ORIGINAL)==1
  return q
@@ -133,3 +138,7 @@ bank.extend(bytes((i*23)&255 for i in range(33)))
 x=c.emit(**c.reference_spec(bank))
 assert x['bank_bytes']==53859 and bank_run()==1 and bank_run(53858)==0
 print('PASS allowed 53859-byte appended clone CRC, appended-byte corruption, other-length rejection')
+
+# Registry/closure failures may never publish captured metadata.
+for change in [(0x8014B27C,0,4),(0x8014B280,0,4),(0x8014B2C0,1,2),(0x8014B340,0,2),(0x8014B300,197,2),(0x8014B298,198,2),(0x8014B266,198,2),(0x8014B266,513,2),(0x8014B380,271,2),(0x8014B29A,367,2),(0x8014B268,975,2),(0x8014B268,2049,2),(0x8018EE02+12,1,2),(0x8018E42A+12,1,2)]:case(metadata_bad=change)
+print('PASS 14 wrong metadata registry/capacity/closure rejection cases; 838-byte same-epoch payload')

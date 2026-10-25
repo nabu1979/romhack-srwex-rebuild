@@ -1,6 +1,6 @@
 # EXの実装現在地
 
-2026-10-25。v2は本人がMAP兵器カットイン除外を確認。戦闘スキップは通常・移動後・反撃の全てで□開始後に通常演出になる。入力未受付とは扱わず、要求保持・捕捉・prepare安全判定・分岐を調べる。原因はまだ特定していない。タイトル・fade・索引の独立変更は次候補用ソースまでで、既配布v2には含まない。
+2026-10-25。v2は本人がMAP兵器カットイン除外を確認。戦闘スキップは通常・移動後・反撃の全てで□開始後に通常演出になる。入力未受付とは扱わず、要求保持・捕捉・prepare安全判定・分岐を調べる。v4実記録でbank登録判定とzero表示metadata不足を特定した（[実記録](SKIP_RUNTIME_FINDINGS.md)）。タイトル・fade・索引の独立変更は次候補用ソースまでで、既配布v2には含まない。
 
 ## 初回候補の本人確認
 
@@ -57,7 +57,7 @@ CHD verify・両track再展開全byte一致・61sector逆復元原SHA一致後�
 
 ## 媒体検証の現在地
 
-最新は [v2試用候補](CANDIDATE_V2.md)。元版と初回v1の検証記録は以下に区別して保持する。
+比較基準は [v2試用候補](CANDIDATE_V2.md)。v3／v4は診断用であり、その実記録を根拠に最小修正を準備している。元版と初回v1の検証記録は以下に区別して保持する。
 
 - 改修候補CHD：347249065 bytes、SHA256 `6962e8439ddd98d9f236305c2e8690576b6567f5a4d9d9e0c81f77b1eb90e33c`。chdman raw/overall SHA1 verify成功。変更は63sectorで、BIN全出力再読戻し・逆復元原SHA・Track2/CUE不変を確認。CHD再抽出全byte一致と、再抽出結果から63sectorの変更を戻した原Track1 SHA一致も確認。整理後の非公開Drive `game-images` へ4分割ZIPを保存し、全partの再読込みSHA256と説明/manifest全文の一致を確認。
 - 原版CHD：347240500 bytes、SHA256 `e816d05359f6aad5f2db4883c9ea71f357729bfb76d04ff9992062b512cb6655`。無改変BIN/CUEから変換し、verify成功、再抽出した両track全byte一致、音声pregap150sector維持を確認。本人依頼により非公開Driveへ4分割ZIPで保存し、全partをDriveから再読込みしてSHA256一致確認済み。
