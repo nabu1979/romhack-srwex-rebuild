@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Read-only EX battle-control contract verifier. No patch or game-byte output.
+
+These are independent EX discoveries, not a constant delta applied to SRW3.
+Enemy prefix depth, result/display layout, and runtime behavior remain unverified.
+"""
+import argparse
+import hashlib
+import json
+import struct
+from pathlib import Path
+
+BOOT_SHA256 = '9cdc5cd2a63540d62a8f9c2edaa837eea6e06fb30580777a989f393f1e106f7b'
+BASE = 0x80010000
+
+def need(value, reason):
+    if not value:
+        raise ValueError(reason)
+
+def verify(path):
+    data = Path(path).read_bytes()
+    need(hashlib.sha256(data).hexdigest() == BOOT_SHA256, 'Exact EX original BOOT required')
+    need(data[:8] == b'PS-X EXE', 'PS-X EXE signature')
+    need(struct.unpack_from('<I', data, 24)[0] == BASE, 'EX load base')
+    def read(address, count):
+        offset = address - BASE + 2048
+        need(offset >= 2048 and offset + count <= len(data), 'Bounded BOOT read')
+        return data[offset:offset + count]
+    def word(address):
+        return struct.unpack('<I', read(address, 4))[0]
+    def eq(address, expected):
+        need(word(address) == expected, 'Instruction/table mismatch at ' + hex(address))
+    main_table = 0x80117780
+    handlers = {6: 0x80062F40, 8: 0x80063018, 0x51: 0x800636CC,
+                0x52: 0x80064708, 0x89: 0x8008C964, 0xD0: 0x800B34EC}
+    for opcode, handler in handlers.items():
+        eq(main_table + 4 * opcode, handler)
+    # EX dispatcher table setup and original return-zero cooperative yield.
+    eq(0x80062BB8, 0x3C028011)
+    eq(0x80062BC0, 0x24517780)
+    eq(0x80062BEC, 0x0040F809)
+    eq(0x80062BF8, 0x10600093)
+    # EX original GP initialization and VM operand/depth ownership.
+    eq(0x8004D598, 0x3C1C8013)
+    eq(0x8004D59C, 0x279C3C00)
+    eq(0x80062980, 0xAF8002A8)  # reset gp+0x2a8 (depth)
+    # Original relative call saves operand+4 in prefix[depth], increments depth,
+    # and adds signed operand displacement to operand address (not next opcode).
+    for address, expected in {
+        0x80062F40: 0x3C028015, 0x80062F44: 0x24428C18,
+        0x80062F48: 0x3C048013, 0x80062F4C: 0x8C843EA8,
+        0x80062F50: 0x3C058013, 0x80062F54: 0x8CA53E88,
+        0x80062F58: 0x00041880, 0x80062F5C: 0x24840001,
+        0x80062F64: 0x24A20004, 0x80062F68: 0xAC620000,
+        0x80062F70: 0xAC243EA8, 0x80062F9C: 0x00A22821,
+    }.items():
+        eq(address, expected)
+    # 89 subdispatch points to EX-specific calculation and commit functions.
+    eq(0x8008C970, 0x3C038012)
+    eq(0x8008C97C, 0x2463A66C)
+    eq(0x8011A67C, 0x8008D6DC)
+    eq(0x8011A680, 0x8008EC18)
+    need(read(0x80011E65, 8) == bytes.fromhex('89 04 d0 02 01 00 f0 00'),
+         'Original calculation immediately precedes D0')
+    need(read(0x80011DE0, 4) == bytes.fromhex('52 00 00 10'), 'Player prompt')
+    need(read(0x80011D6B, 3) == bytes.fromhex('51 01 00'), 'Enemy prompt')
+    need(read(0x80011F04, 2) == bytes.fromhex('89 05'), 'Original commit script')
+    # Enemy caller confirmed from original relative-call semantics and context;
+    # this does NOT prove full prefix or depth=6 in an actual EX battle.
+    call_site = 0x8001743A
+    need(read(call_site, 1) == b'\x06', 'Enemy caller opcode')
+    displacement = struct.unpack('<i', read(call_site + 1, 4))[0]
+    need(call_site + 1 + displacement == 0x80011BBB, 'Enemy call target')
+    contexts = {
+        'player_prompt': (0x80011DDC, 32),
+        'enemy_prompt': (0x80011D67, 32),
+        'enemy_caller_before': (0x8001741F, 27),
+        'enemy_caller_after': (0x8001743F, 32),
+        'calculation_d0': (0x80011E65, 8),
+        'commit_context': (0x80011F01, 32),
+        'relative_call_handler': (0x80062F40, 112),
+    }
+    return {
+        'schema': 'ex-original-battle-contract-v1',
+        'boot_sha256': BOOT_SHA256,
+        'handlers': {hex(k): hex(v) for k, v in handlers.items()},
+        'vm': {'operand': '0x80133e88', 'depth': '0x80133ea8',
+               'return_prefix': '0x80148c18', 'gp': '0x80133c00'},
+        'calculation': '0x8008d6dc', 'commit': '0x8008ec18',
+        'enemy_call_site': hex(call_site), 'enemy_return': '0x8001743f',
+        'enemy_call_target': '0x80011bbb',
+        'context_sha256': {name: hashlib.sha256(read(a, n)).hexdigest()
+                           for name, (a, n) in contexts.items()},
+        'return_zero_cooperative_yield_verified': True,
+        'enemy_full_prefix_and_depth_verified': False,
+        'result_display_layout_verified': False,
+        'media_modified': False, 'runtime_verified': False,
+    }
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('boot', type=Path)
+    args = parser.parse_args()
+    print(json.dumps(verify(args.boot), indent=2))
