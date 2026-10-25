@@ -78,3 +78,7 @@ CHD verify・両track再展開全byte一致・61sector逆復元原SHA一致後�
 ## 残項目との統合ソース
 
 v5の修正後、タイトル人物抑止・fade・MAP開始索引を同時に組み合わせたCORE／wrapperと読取専用媒体計画を確認した。23 source hash・7部品再emit・34 hook・領域・認証CRC一致を独立レビュー。診断は索引と排他でOFF。新CHD／配布なし、実動未確認。[統合確認](INTEGRATED_SOURCE_CHECKPOINT.md)を参照。
+
+## v6のscript寿命修正
+
+v5追加ステートは同じB9拒否を保持し、元MAP一時領域は保存時に広範囲で別用途に使われていた。自然な読込み時に認証したCPU script全53826Bを追加RAM専用領域へ保全し、元source基点と描画用基点・世代を区別する。限定HP3rootの97命令・18相対edge・6子entryを原実装と照合し、全て同root内の命令境界に閉じることをbuilderでも要求する。global bank・画像・SDK宛先は変更しない。実動未確認。

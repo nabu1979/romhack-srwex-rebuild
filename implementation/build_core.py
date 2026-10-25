@@ -38,7 +38,12 @@ def build(boot_path,out,map_eff_path=None,battle=False,map_cutin=False,title_cha
  if battle:
   need(title_eff is not None,'Battle integration requires reviewed effect bank')
   import battle_bundle
+  spec=importlib.util.spec_from_file_location("ex_hp_closure",ROOT/"analysis/result-display/hp_script_closure.py")
+  closure=importlib.util.module_from_spec(spec);spec.loader.exec_module(closure)
+  closure_proof=closure.verify(boot,original_eff)
+  need(all(target_eff[lo:hi]==original_eff[lo:hi] for lo,hi in closure.RANGES),"Presentation must preserve authenticated HP script closure")
   more,new_patches,battle_proof=battle_bundle.emit(boot,target_eff,map_index=map_index,diagnostics=diagnostics)
+  battle_proof["hp_script_closure"]=closure_proof
   parts.extend(more);patches.extend(new_patches);init_entry=battle_proof['init_entry']
  core=bytearray(END-BASE);regions=[]
  for name,base,data in parts:
@@ -63,7 +68,7 @@ def build(boot_path,out,map_eff_path=None,battle=False,map_cutin=False,title_cha
  need(boot_path.read_bytes()==boot,'Original unchanged')
  source_paths=[Path(__file__),Path(loader.__file__),Path(music.__file__),Path(prologue.__file__),Path(title.__file__),*[ROOT/'analysis/music-cache'/n for n in ('assembler.py','shared_pool.py','chunk_bridge.py')]]
  if battle:
-  source_paths += [ROOT/n for n in ['implementation/battle_bundle.py','implementation/layout.py','implementation/runtime_init.py','tools/verify_runtime_hooks.py','analysis/battle-skip/control_component.py','analysis/battle-skip/input_issuer.py','analysis/battle-skip/lifecycle_component.py','analysis/result-display/capture_component.py','analysis/result-display/native_display.py']]
+  source_paths += [ROOT/n for n in ['implementation/battle_bundle.py','implementation/layout.py','implementation/runtime_init.py','tools/verify_runtime_hooks.py','analysis/battle-skip/control_component.py','analysis/battle-skip/input_issuer.py','analysis/battle-skip/lifecycle_component.py','analysis/result-display/capture_component.py','analysis/result-display/native_display.py','analysis/result-display/hp_script_closure.py']]
  if diagnostics:
   need(not map_index,'Diagnostic metadata and map index code slots are exclusive')
   need(battle,'Diagnostics require battle integration')

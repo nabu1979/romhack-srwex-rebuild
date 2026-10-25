@@ -1,6 +1,8 @@
 # EX natural HP metadata capture contract
 
-Current v5 repair: descriptor bank3 start0, not bank0, is authenticated. Natural POST captures the original 782 bytes plus zero-display rows1..4 (56 bytes), total838. All21 required descriptor +12 chain fields must be zero; unrecognized chains fall back. Exact pointers, registered extent and capacity are checked before publication. The pre-v5 host contract below is historical and is not the current runtime authority. See `capture_component.py` and `../../docs/SKIP_RUNTIME_FINDINGS.md`.
+Current v6 additionally retains a full authenticated CPU script snapshot at80250000, with a separate render base/epoch. SOURCE_BASE+36 remains the original lowRAM discovery address. Natural capture checks original fullCRC before/after copy and private fullCRC before atomic publication; public display validators accept only the exact reserved private base and matching epoch. Original staging RAM may be reused afterward. This is CPU script data, not image/SDK destination relocation.
+
+Prior v5 repair: descriptor bank3 start0, not bank0, is authenticated. Natural POST captures the original 782 bytes plus zero-display rows1..4 (56 bytes), total838. All21 required descriptor +12 chain fields must be zero; unrecognized chains fall back. Exact pointers, registered extent and capacity are checked before publication. The pre-v5 host contract below is historical and is not the current runtime authority. See `capture_component.py` and `../../docs/SKIP_RUNTIME_FINDINGS.md`.
 
 Status: emitted MIPS candidate with executable synthetic models, integrated by the private builder. No game run, TIM extraction, or asset payload is stored in Git. The earlier host contract is a separate specification, not the deployed hook.
 

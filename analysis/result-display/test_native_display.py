@@ -40,7 +40,7 @@ def fresh(flags=3,damage=12,bank=0x801c0000):
  c.put(CONTROL,3);c.put(CONTROL+4,2);c.put(CONTROL+72,7);c.put(CONTROL+84,1);c.put(CONTROL+92,1)
  c.put(RECEIPT,1);c.put(RECEIPT+4,7);c.put(RECEIPT+8,2)
  for i in range(16):c.put(CONTROL+8+i*4,0x80011000+i*4);c.put(RECEIPT+12+i*4,0x80011000+i*4)
- c.put(n.CAPTURE+n.BANK_BASE_OFFSET,bank)
+ c.put(n.CAPTURE+n.SOURCE_BASE_OFFSET,bank);c.put(n.CAPTURE+n.BANK_BASE_OFFSET,n.RENDER_BASE);c.put(n.CAPTURE+n.RENDER_EPOCH_OFFSET,4)
  for off,v in [(0,4),(4,1),(8,1),(32,4)]:c.put(n.CAPTURE+off,v)
  return c
 
@@ -69,10 +69,10 @@ def clearq(c):
  c.put(0x8014b668,0,1)
 
 def suite():
- # Emitted queue pointers follow the authenticated captured bank, never C by fiat.
+ # Original source may vary/reuse; only our task pointers target the private snapshot.
  for bank in (0x801a0000,0x801c0000,0x801d0000):
   c=fresh(bank=bank);start(c);assert run(c,'step')==0
-  assert any(c.get(0x8014b468+16*i+4)==bank+0x15b1 for i in range(32))
+  assert any(c.get(0x8014b468+16*i+4)==n.RENDER_BASE+0x15b1 for i in range(32))
  c=fresh(0,0);c.put(CONTROL+8+15*4,0xdeadbeef);start(c);assert run(c,'step')==1 and c.get(RECEIPT)==4
  for addr,value,width in [(0x80133c38,0x8019a228,4),(0x80133c44,0x8019ac48,4),(0x8019a218+8,1,1),(0x8019a218+4,4,4),(0x80134020,10,2),(0x80134024,13,2),(n.CAPTURE+8,0,4),(0x8014b380,271,2)]:
   c=fresh();c.put(addr,value,width);before=dict(c.memory);assert run(c,'prepare')==0,(hex(addr),value)
@@ -140,8 +140,18 @@ def suite():
  c=fresh();start(c);assert run(c,'step')==0;c.put(0x8019ac28,123,1);assert run(c,'step')==3 and c.get(RECEIPT)==3
  # Foreign second stream cannot be hidden behind an admitted first stream.
  c=fresh();start(c);assert run(c,'step')==0
- c.put(0x8018661c,1);c.put(0x8018661c+16,0x801c15b1);c.put(0x8018661c+20,0x801c9000)
+ c.put(0x8018661c,1);c.put(0x8018661c+16,n.RENDER_BASE+0x15b1);c.put(0x8018661c+20,n.RENDER_BASE+0x9000)
  assert run(c,'step')==3 and c.get(RECEIPT)==3
+ # Generation/base corruption cannot redirect even authenticated private streams.
+ for off,value in [(n.BANK_BASE_OFFSET,0x801c0000),(n.BANK_BASE_OFFSET,n.RENDER_BASE+4),(n.RENDER_EPOCH_OFFSET,3)]:
+  c=fresh();c.put(n.CAPTURE+off,value);assert run(c,'prepare')==0
+  c=fresh();start(c);c.put(n.CAPTURE+off,value);assert run(c,'step')==2
+  c=fresh();start(c);assert run(c,'step')==0;c.put(n.CAPTURE+off,value);assert run(c,'step')==3
+ for relative in (0x133a,0x136f,0x15b1,0x15d2,0x1627,0x1632,0x163d,0x1648,0x16bf):
+  c=fresh();start(c);assert run(c,'step')==0;clearq(c)
+  c.put(0x8018661c,1);c.put(0x8018661c+16,n.RENDER_BASE+relative);c.put(0x8018661c+20,0)
+  assert run(c,'step')==0 and c.get(RECEIPT)==3
+ c=fresh();start(c);assert run(c,'step')==0;c.put(0x8018661c,1);c.put(0x8018661c+16,0x801c15b1);c.put(0x8018661c+20,0);assert run(c,'step')==3
  # Window repair replays the two overwritten original instructions and only
  # touches the exact four admitted 40x28 packet grids after lease restoration.
  c=fresh();c.put(STATE,7);c.put(STATE+28,15)

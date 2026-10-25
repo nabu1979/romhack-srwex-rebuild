@@ -12,7 +12,7 @@ s=importlib.util.spec_from_file_location('ex_display_assembler',P);m=importlib.u
 STATE_BYTES=5120
 ZERO_META=4816  # 56-byte backup of original descriptor bank3 rows1..4
 CODE_BASE=0x80202000;STATE_BASE=0x80217000;PAYLOAD_BASE=0x80219100
-CAPTURE=0x80219000;BANK_BASE_OFFSET=36;HEADER=4224;QUEUE=4304
+CAPTURE=0x80219000;SOURCE_BASE_OFFSET=36;BANK_BASE_OFFSET=44;RENDER_EPOCH_OFFSET=48;RENDER_BASE=0x80250000;HEADER=4224;QUEUE=4304
 # Request: two 12-byte Side {actor:u16,damage:u16,hp:u16,pad:u16,raw:u32};
 # display mask +24, recovery mask +28, receipt pointer +32, receipt generation +36,
 # pointer to private original descriptor238+palette544+zero-descriptor56 payload +40.
@@ -42,7 +42,8 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  def setabs(addr,v,width=4):a.li('t1',v);writeabs('t1',addr,width)
  def copy(dst,src,n):a.li('a0',dst);a.li('a1',src);a.li('a2',n);call('copy')
  def bankaddr(r,offset):
-  # Called only after same-generation captured-bank validators succeed.
+  # Only our HP tasks use the same-epoch private CPU-script snapshot.
+  # The original VM/source pointer is never changed.
   a.li(r,CAPTURE+BANK_BASE_OFFSET);ld(r,0,r);a.add(r,r,offset)
  def mask(r,n):a.i(12,r,r,n,'andi')
  # o32 frame: outgoing args16 + preserved s0..s5,ra28 + padding4.
@@ -214,6 +215,8 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  readabs('t1',CAPTURE+4);constcheck('t1',1,'capture_no');readabs('t1',CAPTURE+8);constcheck('t1',1,'capture_no')
  readabs('t1',CAPTURE);eq('t1','zero','capture_no');ld('t2',4184,'s0');ne('t1','t2','capture_no')
  readabs('t2',CAPTURE+32);ne('t1','t2','capture_no')
+ readabs('t2',CAPTURE+RENDER_EPOCH_OFFSET);ne('t1','t2','capture_no')
+ readabs('t2',CAPTURE+BANK_BASE_OFFSET);constcheck('t2',RENDER_BASE,'capture_no')
  # Only the proven complete21-row closure is admitted; nonzero chains fallback.
  for name,offset,count in [('number',0,17),('zero',782,4)]:
   a.li('t0',payload_base+offset+12);a.li('t2',count);a.label('capture_chain_'+name)

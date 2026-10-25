@@ -17,7 +17,8 @@ def stub(pc,return_value,calls=0):
 
 def case(calls=1,rawret=0,syncret=0,deferred=False,epoch=0,operand=0x801C000F,rect=(832,0,86,256),binding=True,epoch_change=False,bank_ok=True,base=c.BANK,metadata_bad=None):
  code=m.words(x['code'],c.CODE)
- code[x['entries']['bank_valid']]=0x08000000|((0x803f0000>>2)&0x3ffffff);code[x['entries']['bank_valid']+4]=0
+ for label in ('source_bank_valid','snapshot_valid'):
+  code[x['entries'][label]]=0x08000000|((0x803f0000>>2)&0x3ffffff);code[x['entries'][label]+4]=0
  code.update(m.words(stub(0x803f0000,1 if bank_ok else 0),0x803f0000))
  code[x['entries']['candidate_valid']]=0x08000000|((0x803f0100>>2)&0x3ffffff);code[x['entries']['candidate_valid']+4]=0
  a=c.m.Assembler(0x803f0100);a.li('t0',c.STATE);a.lw('t1',c.CANDIDATE,'t0');a.nop();a.li('t2',base);a.li('v0',0);a.b(5,'t1','t2','out');a.nop();a.li('v0',1 if bank_ok else 0);a.label('out');a.jr('ra');a.nop();code.update(m.words(a.finish(),0x803f0100))
@@ -27,6 +28,7 @@ def case(calls=1,rawret=0,syncret=0,deferred=False,epoch=0,operand=0x801C000F,re
  q=m.Machine(code,x['entries']['handler'],[0]*32);q.memory=defaultdict(int)
  q.r[29]=0x801ff000;q.r[31]=END;q.r[16:24]=list(range(0x123400,0x123408));before=q.r[16:24].copy();q.r[28]=0x80133c00;q.r[4:8]=[0x123,0x234,0x345,0x456];incoming=q.r[4:8].copy()
  q.put(0x80122758,0x80122718);q.put(0x80122734,x['entries']['raw_observer'] if binding else c.RAW);q.put(c.STATE+c.EPOCH,epoch);q.put(c.STATE+c.AUTH,1);q.put(c.VM,operand)
+ for i,v in enumerate(bank):q.put(base+i,v,1)
  q.put(operand,0x1d,1);q.put(operand+1,0,1)
  for i,v in enumerate(rect):q.put(RECT+2*i,v,2)
  expected=[]
@@ -38,9 +40,10 @@ def case(calls=1,rawret=0,syncret=0,deferred=False,epoch=0,operand=0x801C000F,re
   for i,v in enumerate(b):q.put(payload_base+i,v,1)
  for addr,value,width in [(0x8014B27C,0x8018E41C,4),(0x8014B280,0x8018D41C,4),(0x8014B2C0,0,2),(0x8014B340,96,2),(0x8014B298,199,2),(0x8014B266,512,2),(0x8014B300,199,2),(0x8014B29A,976,2),(0x8014B268,2048,2),(0x8014B380,272,2)]:q.put(addr,value,width)
  if metadata_bad:q.put(*metadata_bad)
- limit=25000
+ limit=600000
  while q.pc!=END and limit:
   if q.pc==c.ORIGINAL:assert q.r[4:8]==incoming
+  if q.pc==x['entries']['snapshot_valid']:assert q.get(c.STATE+c.CAPTURED)==0 and q.get(c.STATE+c.RENDER_BASE)==0
   if epoch_change and q.pc==c.SYNC:q.put(c.STATE+c.EPOCH,epoch+2)
   q.step();limit-=1
  assert limit and not q.load_hazards,q.load_hazards
@@ -52,6 +55,10 @@ def case(calls=1,rawret=0,syncret=0,deferred=False,epoch=0,operand=0x801C000F,re
  if yes:
   assert bytes(q.get(c.PAYLOAD+i,1) for i in range(c.PAYLOAD_BYTES))==b''.join(expected)
   assert q.get(c.STATE+c.BASE)==base and q.get(c.STATE+c.CANDIDATE)==0
+  assert q.get(c.STATE+c.RENDER_BASE)==c.SCRIPT_COPY and q.get(c.STATE+c.RENDER_EPOCH)==epoch+1
+  assert sum(pc==x['entries']['source_bank_valid'] for pc in q.executed)==2
+  assert sum(pc==x['entries']['snapshot_valid'] for pc in q.executed)==1
+  assert bytes(q.get(c.SCRIPT_COPY+i,1) for i in range(len(bank)))==bytes(q.get(base+i,1) for i in range(len(bank)))
  assert sum(1 for pc in q.executed if pc==c.ORIGINAL)==1
  return q
 for deferred in (False,True):
@@ -70,7 +77,7 @@ for operand,opcode,direction in ((0x80010c02,0x1d,1),(0x801c000f,0x1d,2),(0x801c
  q=m.Machine(code,x['entries']['handler'],[0]*32);q.memory=defaultdict(int)
  q.r[29]=0x801ff000;q.r[31]=END;q.r[4:8]=[11,22,33,44];q.r[16:24]=list(range(100,108));before=q.r.copy()
  q.put(c.VM,operand);q.put(operand,opcode,1);q.put(operand+1,direction,1)
- receipt=[9,1,1,0,1,1,9,0x801c000f,9,0x801c0000,0]
+ receipt=[9,1,1,0,1,1,9,0x801c000f,9,0x801c0000,0,c.SCRIPT_COPY,9]
  for i,v in enumerate(receipt):q.put(c.STATE+4*i,v)
  n=1000
  while q.pc!=END and n:
@@ -84,10 +91,10 @@ for operand,opcode,direction in ((0x80010c02,0x1d,1),(0x801c000f,0x1d,2),(0x801c
 print('PASS 6 restore/non-capture/invalid-pointer passthrough cases: receipt and ABI preserved')
 
 # Execute real emitted CRC + exact critical words on full synthetic bank.
-def bank_run(mut=None,base=c.BANK,stored_base=None,entry='bank_valid'):
+def bank_run(mut=None,base=c.BANK,stored_base=None,entry='source_bank_valid'):
  q=m.Machine(m.words(x['code'],c.CODE),x['entries'][entry],[0]*32);q.memory=defaultdict(int)
  q.r[29]=0x801ff000;q.r[31]=END
- q.put(c.STATE+c.BASE,base if stored_base is None else stored_base)
+ q.put(c.STATE+c.BASE,base if stored_base is None else stored_base);q.r[15]=base if stored_base is None else stored_base
  for i,v in enumerate(x['code']):q.put(c.CODE+i,v,1)
  data=bytearray(bank)
  if mut is not None:data[mut]^=1
@@ -100,7 +107,7 @@ assert bank_run()==1
 assert bank_run(base=0x80080000)==1
 for badbase in (0,0x8000fffc,0x80080001,0x80200000-c.BANK_BYTES+1,0xa01c0000,0xffffffff):
  assert bank_run(stored_base=badbase)==0
- assert bank_run(stored_base=badbase,entry='roots_valid')==0
+ assert bank_run(stored_base=badbase,entry='roots_at')==0
 assert bank_run(0x133A)==0
 assert bank_run(0x1000)==0
 # Invalidate preserves counter; only cold_init resets it.

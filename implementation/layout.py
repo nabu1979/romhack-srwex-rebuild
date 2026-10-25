@@ -29,6 +29,7 @@ DATA = {
     'index_pairs': (0x8021E100, 0x8021E118),
     'diagnostic_state': (0x8021F000, 0x8021F100),
     'diagnostic_metadata': (0x80220000, 0x80250000),
+    'capture_script': (0x80250000, 0x80260000),
     'music_raw_payload': (0x80300000, 0x80800000),
 }
 def validate():
