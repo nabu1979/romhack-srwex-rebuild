@@ -1,0 +1,170 @@
+{
+  "schema": "ex-v6-script-lifetime-validation",
+  "date": "2026-10-25",
+  "source_commit": "cb9544d2fa4fb0f5e1cd671af00d1bc697ae717c",
+  "source_hashes": {
+    "implementation/build_core.py": "c06304080800b4b62faa3c011ee1ed62f2dcf8fd8d0706b2d7c0e05d789918d3",
+    "implementation/loader/resident_loader.py": "1df10ae87f8dbde6225d2cc2d427abe0c61054fc8818fff40160598c11f3df76",
+    "analysis/music-cache/build_component.py": "1da7c95504c8b691d85d1bb07fda999298d58a390e4f9808da04d3f245d47db7",
+    "analysis/presentation/prologue_callback.py": "df0636f019c903f6c8b7f0a92e70796a311df41e29e8492e5bc82bdb48f2edb2",
+    "analysis/presentation/stage_title_plan.py": "ecdaa4a08440ed7ec5047f5377598eff2de34ded02f6ab7db62c32a78ecc1183",
+    "analysis/music-cache/assembler.py": "780c5d8e294f988cc4cf7712754c73392a7561d65aa3e31f589a2340dfcb52b3",
+    "analysis/music-cache/shared_pool.py": "d14d40a7d3675f1551b88745487e9cc69396c4ffd77e70302701dea4be1d4977",
+    "analysis/music-cache/chunk_bridge.py": "977b367e713b21d805704514425d8170458aac4ff7e8ed19b95cd32e929e075d",
+    "implementation/battle_bundle.py": "2ff14c44d74e2d0c06e9d00a100b823d7167acdc08f40b652d7204a3dc7b4232",
+    "implementation/layout.py": "c75cc23fd95d5d9805ec7a3b30b4a2602de5ac3797a5864efcbafa74478e30a2",
+    "implementation/runtime_init.py": "5e89bb38df72adf838ff59063b9b5821900483e4731039b5cfed70a1c1d31f1d",
+    "tools/verify_runtime_hooks.py": "b2fa5a4300fddb7a976a3391a0fdfad51c8aee7cd4c448f89d36285588a703e3",
+    "analysis/battle-skip/control_component.py": "38f7eec20322545abfa03801da2d1b3bb4b94a6c3fb4f775b473c55a5471677e",
+    "analysis/battle-skip/input_issuer.py": "8f08a0514896df331597f17e7bd9ee2e4084fac4351e2e9f7728cc21d8e3da80",
+    "analysis/battle-skip/lifecycle_component.py": "ffa50dbe53cca001328efaf8bb17d2addaaac2d1724cb7aaf60c992f93892c73",
+    "analysis/result-display/capture_component.py": "afa58ccf490dea870f9e6d3a3477ef23ce66bd05f38477d800d1f8568bf25980",
+    "analysis/result-display/native_display.py": "72850ec71d780f30b13286188e84a4032b4e1bf8b37eb0e8463d2f21713176a1",
+    "analysis/result-display/hp_script_closure.py": "afdad121b36f8e122264a70e1683a688fb3f45e9a635b65389e8fead9410dd25",
+    "analysis/battle-skip/diagnostics.py": "7d28eca83bf9d8f000b591a578692eba65b62b89eb143b2535fe2e787624ab72",
+    "analysis/battle-skip/metadata_diagnostics.py": "7b606a1cedd4af428070fe67d19cbb305f3dcf5ffcbbae2f8c1f8fd2566ea4a5",
+    "implementation/presentation_bundle.py": "9150d19772030914eff0ec11961a6cfbfc2f12b6444d98f02919a56a4376382c",
+    "analysis/presentation/map_cutin_plan.py": "15e11f3ec5dbf6ba1c15e4f3c408b0fa827bef2e96fbbb5d5fb87855f41b0f57"
+  },
+  "core_sha256": "a2938ea6ba7cce3f1bed2e1800c6d6e5986fe07c84f0fb904039fb84e3161682",
+  "wrapper_sha256": "fc62ffe4c94a514a7c2f9b813af0f572982bfe2be2f78a012710f467ca1616e5",
+  "test_entrypoints": 25,
+  "all_test_entrypoints_passed": true,
+  "hp_script_closure": {
+    "command_count": 97,
+    "relative_edges": [
+      [
+        4941,
+        4975
+      ],
+      [
+        4963,
+        4941
+      ],
+      [
+        5092,
+        5088
+      ],
+      [
+        5571,
+        5586
+      ],
+      [
+        5583,
+        5597
+      ],
+      [
+        5592,
+        5591
+      ],
+      [
+        5597,
+        5671
+      ],
+      [
+        5609,
+        5682
+      ],
+      [
+        5621,
+        5693
+      ],
+      [
+        5633,
+        5704
+      ],
+      [
+        5648,
+        5664
+      ],
+      [
+        5659,
+        5653
+      ],
+      [
+        5665,
+        5664
+      ],
+      [
+        5679,
+        5588
+      ],
+      [
+        5690,
+        5588
+      ],
+      [
+        5701,
+        5588
+      ],
+      [
+        5712,
+        5588
+      ],
+      [
+        5834,
+        5832
+      ]
+    ],
+    "child_entries": [
+      4975,
+      5586,
+      5671,
+      5682,
+      5693,
+      5704
+    ],
+    "ranges": [
+      [
+        4922,
+        5104
+      ],
+      [
+        5553,
+        5715
+      ],
+      [
+        5823,
+        5841
+      ]
+    ],
+    "native_sources": {
+      "interpreter": 2147848808,
+      "F0": 2147854152,
+      "F7": 2147855384,
+      "F8": 2147855520,
+      "F9": 2147855616,
+      "FB02": 2147871492,
+      "queue_pointer_store": 2147845544,
+      "task_pointer_store": 2147833264
+    },
+    "full_32bit_cpu_script_pointers": true,
+    "original_gpu_metadata_and_packet_destinations_unchanged": true,
+    "general_map_relocation_claimed": false,
+    "runtime_verified": false
+  },
+  "source_and_render_base_separate": true,
+  "source_crc_before_after_copy": true,
+  "private_copy_crc_before_publication": true,
+  "generation_and_owned_private_base_required": true,
+  "original_staging_reuse_model_passed": true,
+  "private_corruption_rejection_model_passed": true,
+  "independent_reviews": 2,
+  "runtime_verified": false,
+  "media": {
+    "chd_bytes": 347250493,
+    "chd_sha256": "864f1de403e6da1bf2af438d6f6b69df17b903513dbbe3232b025810d98cbbde",
+    "chd_raw_overall_sha1_verified": true,
+    "roundtrip_tracks_byte_identical_to_candidate": true,
+    "changed_sectors": 61,
+    "reverse_original_track1_sha256": "8f4eee388ef4ef00848ad27990d11f60bc5cdfb4221571a49cbc083ac706a78c",
+    "audio_original_sha256": "2fbf5a94ffc8b475741529c4a95d580c937ca37db31db227e0d6c7a917a1e95f",
+    "roundtrip_bin_sha256": "2d8f362d930b02ba2e9b5e180c698b1d4f52e0e8ce5ab3baec4e520df2c6d4cc",
+    "roundtrip_bytes": 579259968,
+    "audio_pregap_sectors": 150,
+    "runtime_verified": false,
+    "drive_uploaded": false,
+    "authenticated_private_cpu_script_lifetime_repair_on_v5": true,
+    "source_commit": "cb9544d2fa4fb0f5e1cd671af00d1bc697ae717c"
+  }
+}

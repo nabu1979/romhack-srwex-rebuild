@@ -19,3 +19,11 @@ HP数字・ゲージ・ゼロ表示の限定rootとその子処理だけが保�
 DuckStationのRAM 8 MiB設定で、旧ステートから復帰せず新規起動する。通常のゲーム内セーブからの再開は可。4分割ZIPは全partを同じフォルダへ置き、`.001`を開く。
 
 実ステートで確認した最初の拒否と元処理ソースに基づく修正だが、ゲーム上の表示・スキップ成功は未確認。合成モデル、媒体verify、ファイル一致を実動確認と取り違えない。
+
+## 媒体検証
+
+CHD `SRWEX_candidate_v6.chd`、347250493 bytes、SHA256 `864f1de403e6da1bf2af438d6f6b69df17b903513dbbe3232b025810d98cbbde`。verify成功、両track再展開579259968B全byte一致、61sector逆復元の原SHA一致、音声pregap150sector維持を確認。source commit `cb9544d2fa4fb0f5e1cd671af00d1bc697ae717c`。実ゲームの動作確認ではない。
+
+## 保存状態
+
+EXの非公開`agent-work`へ4分割ZIPとREADME・manifestを保存。全6ファイルをDriveから全内容読み戻し、ローカルのSHA256・byte数と一致確認済み。v5比較媒体を保持。再開承認後の保存再試行は各ファイル一度で成功した。実動確認は未完了。

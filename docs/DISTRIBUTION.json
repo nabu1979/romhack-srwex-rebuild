@@ -1,34 +1,34 @@
 {
-  "schema": "ex-candidate-distribution-v5",
+  "schema": "ex-candidate-distribution-v6",
   "date": "2026-10-25",
-  "candidate": "v5-bank3-metadata-repair",
+  "candidate": "v6-authenticated-script-lifetime",
   "status": "private_drive_saved_full_content_readback_verified",
   "folder": "Projects/romhack-srwex-rebuild/agent-work",
-  "candidate_chd_bytes": 347250391,
-  "candidate_chd_sha256": "1b1e8c153a0da5312a124368168ffeffc0bfde14606fc6fd952cdbda6b85225e",
+  "candidate_chd_bytes": 347250493,
+  "candidate_chd_sha256": "864f1de403e6da1bf2af438d6f6b69df17b903513dbbe3232b025810d98cbbde",
   "parts": [
     {
-      "name": "SRWEX_candidate_v5.zip.001",
+      "name": "SRWEX_candidate_v6.zip.001",
       "bytes": 104857600,
-      "sha256": "ca66c624b62ae0ebea4a481e621080c04f7afe31db28f79067b336794d6f520e"
+      "sha256": "9baa76376e72d2e3dfbb063238a3b8bd78e32555160a55e181b35d17b9eb5a92"
     },
     {
-      "name": "SRWEX_candidate_v5.zip.002",
+      "name": "SRWEX_candidate_v6.zip.002",
       "bytes": 104857600,
       "sha256": "0c41f579fe2a98fc69f73153b02cd2a8281854cf1d0ef343f82b8a5a4dfef38c"
     },
     {
-      "name": "SRWEX_candidate_v5.zip.003",
+      "name": "SRWEX_candidate_v6.zip.003",
       "bytes": 104857600,
       "sha256": "874351e07fcc4184fa97a861ba1167e2a9f36d74a00d82a98b51ad4a9be7a9f3"
     },
     {
-      "name": "SRWEX_candidate_v5.zip.004",
-      "bytes": 32677749,
-      "sha256": "7283b6c69c5d2196196f12f27d658506a0cc292a60c3293fe2e22ad3a35b2dd7"
+      "name": "SRWEX_candidate_v6.zip.004",
+      "bytes": 32677851,
+      "sha256": "1c6445e5f541ce97dab26dc1cd3f0d3aff8f145116aaee4e4d41d6b3198e2a73"
     }
   ],
-  "source_commit": "6018ff75f6dd8397aa7781304fb60c65fcbc375a",
+  "source_commit": "cb9544d2fa4fb0f5e1cd671af00d1bc697ae717c",
   "all_six_files_full_content_readback_verified": true,
   "runtime_verified": false,
   "diagnostics_retained": true,
