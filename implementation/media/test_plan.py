@@ -94,10 +94,13 @@ if __name__=='__main__':
    ref=reference_sector(lba,payload,mode)
    assert p.regenerated(ref)==ref and p.validate_sector(ref,lba)==payload
  rows=[dir_record(b'\0',22,2048,2),dir_record(b'\1',22,2048,2),dir_record(b'SLPS_025.29;1',100,2048),dir_record(b'SYSTEM.CNF;1',101,61)]
- old=directory(rows);new,used=m.root_edit(old,{'WRAP.EXE':(232484,38912),'SKIP.BIN':(232503,65536)},59)
+ old=directory(rows);new,used=m.root_edit(old,{'SRWEXMOD.EXE':(232484,38912),'SKIP.BIN':(232503,65536)},59)
  parsed=p.directory_records(new);assert len(parsed)==6 and parsed[0]['id']==b'\0'
  assert {x['id']:x['lba']for x in parsed}[b'SLPS_025.29;1']==100
- try:m.root_edit(new,{'WRAP.EXE':(232484,38912),'SKIP.BIN':(232503,65536)},59)
+ assert {x['id']:x['lba']for x in parsed}[b'SRWEXMOD.EXE;1']==232484
+ assert b'WRAP.EXE;1' not in new
+ assert used==sum(len(x)for x in rows)+48+44
+ try:m.root_edit(new,{'SRWEXMOD.EXE':(232484,38912),'SKIP.BIN':(232503,65536)},59)
  except ValueError:pass
  else:raise AssertionError('duplicate names accepted')
  # Only the target directory record's two endian size fields may change.

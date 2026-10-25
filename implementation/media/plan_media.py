@@ -11,6 +11,7 @@ BOOT_SHA='9cdc5cd2a63540d62a8f9c2edaa837eea6e06fb30580777a989f393f1e106f7b'
 DATA_SECTORS=232634;VOLUME=246284;AUDIO_START=232784
 FREE_BEGIN=232484;FREE_END=232633 # final parity exception remains byte-identical
 RAW,DATA=2352,2048
+MEDIA_BOOT_NAME='SRWEXMOD.EXE' # Unique DuckStation serial; local build artifact remains WRAP.EXE
 need=s.need
 
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -52,7 +53,9 @@ def root_edit(data,extents,system_size):
  need(list(original)==sorted(original),'Original sorted names')
  system=original[b'SYSTEM.CNF;1'];new=dict(original);new[b'SYSTEM.CNF;1']=system[:10]+bi(system_size)+system[18:]
  for name,(lba,size)in extents.items():
-  ident=(name+';1').encode();need(ident not in new and len(ident)==10,'New ISO8.3 identity');r=bytearray(44);r[0]=44;r[2:10]=bi(lba);r[10:18]=bi(size);r[18:25]=system[18:25];r[28:32]=bi(1,2);r[32]=10;r[33:43]=ident;new[ident]=bytes(r)
+  need(name in (MEDIA_BOOT_NAME,'SKIP.BIN'),'Reviewed new ISO8.3 identity')
+  ident=(name+';1').encode();need(ident not in new,'New identity must not exist')
+  length=33+len(ident)+(len(ident)%2==0);r=bytearray(length);r[0]=length;r[2:10]=bi(lba);r[10:18]=bi(size);r[18:25]=system[18:25];r[28:32]=bi(1,2);r[32]=len(ident);r[33:33+len(ident)]=ident;new[ident]=bytes(r)
  packed=b''.join(rows[:2]+[new[k]for k in sorted(new)]);need(len(packed)<=2048,'Root capacity')
  for name,row in original.items():
   need(new[name]==(row[:10]+bi(system_size)+row[18:]if name==b'SYSTEM.CNF;1'else row),'Root original row preserved')
@@ -98,7 +101,7 @@ def _prepare_media(track1,track2,cue,core_dir,expected_build_sha,narration=False
  expected_target='621ccd8470635652d5fa355788aea17642ba85635c1129583011d0720edbb04b' if stage_title else BOOT_SHA
  need(build['loader_contract']['target_sha256']==expected_target,'Wrapper reviewed BOOT contract')
  need(b'cdrom:\\SLPS_025.29;1\0'in wrapper and b'cdrom:\\SKIP.BIN;1\0'in wrapper,'Wrapper filenames')
- extents={'WRAP.EXE':(FREE_BEGIN,len(wrapper)),'SKIP.BIN':(FREE_BEGIN+19,len(core))};end=FREE_BEGIN+19+32;need(end<=FREE_END,'Data tail capacity')
+ extents={MEDIA_BOOT_NAME:(FREE_BEGIN,len(wrapper)),'SKIP.BIN':(FREE_BEGIN+19,len(core))};end=FREE_BEGIN+19+32;need(end<=FREE_END,'Data tail capacity')
  with regular(track1)as f,regular(track2)as a,regular(cue)as c:
   before=[fingerprint(x)for x in(f,a,c)]
   need(before[0][2]==547155168 and hashfile(f)==TRACK1_SHA,'Track1 full identity');need(before[1][2]==32104800 and hashfile(a)==TRACK2_SHA,'Track2 full identity');need(hashfile(c)==CUE_SHA,'CUE identity')
@@ -106,10 +109,10 @@ def _prepare_media(track1,track2,cue,core_dir,expected_build_sha,narration=False
   owners=[('system/descriptors/path_tables/root',0,23)]+[(n,r['lba'],r['lba']+(r['size']+DATA-1)//DATA)for n,r in entries.items()]
   need(all(end<=lo or hi<=FREE_BEGIN for _,lo,hi in owners),'New sectors do not alias original extent')
   system=readfile(f,entries['SYSTEM.CNF']);need(system.count(b'SLPS_025.29')==1 and system.count(b'BOOT=')==1,'Single BOOT')
-  new_system=system.replace(b'SLPS_025.29',b'WRAP.EXE',1);need(len(new_system)<=DATA,'SYSTEM size')
+  new_system=system.replace(b'SLPS_025.29',MEDIA_BOOT_NAME.encode(),1);need(len(new_system)<=DATA,'SYSTEM size')
   root,used=root_edit(s.validate_sector(readsector(f,22),22),extents,len(new_system))
   payloads={22:root,entries['SYSTEM.CNF']['lba']:new_system.ljust(DATA,b'\0')}
-  for name,blob in [('WRAP.EXE',wrapper),('SKIP.BIN',core)]:
+  for name,blob in [(MEDIA_BOOT_NAME,wrapper),('SKIP.BIN',core)]:
    start,size=extents[name]
    for i in range((size+DATA-1)//DATA):payloads[start+i]=blob[i*DATA:(i+1)*DATA].ljust(DATA,b'\0')
   title_scope=None;cutin_scope=None;map_target=None
@@ -147,7 +150,7 @@ def _prepare_media(track1,track2,cue,core_dir,expected_build_sha,narration=False
    else:s.validate_sector(old,lba)
    new[24:2072]=payload;new=s.regenerated(new);need(new!=old,'Nonempty change');need(s.validate_sector(new,lba)==payload,'New sector validation');changed.append({'lba':lba,'before_sha256':sha(old),'after_sha256':sha(new)});sector_pairs[lba]=(old,bytes(new))
   need(FREE_END not in payloads,'Preserve final parity exception');need([fingerprint(x)for x in(f,a,c)]==before,'Original inputs unchanged')
-  report={'schema':'ex-media-dry-plan-v1','executed':False,'media_written':False,'original_track1_sha256':TRACK1_SHA,'original_track2_sha256':TRACK2_SHA,'original_cue_sha256':CUE_SHA,'build_sha256':expected_build_sha,'new_extents':extents,'allocation_end_exclusive':end,'new_sector_count':51,'root_bytes_used':used,'root_bytes_spare':2048-used,'changed_sectors':changed,'preserved_last_data_sector_sha256':last,'track1_sectors':DATA_SECTORS,'track2_sectors':13650,'volume_sectors':VOLUME,'audio_index01_lba':AUDIO_START,'original_boot_unchanged':not stage_title,'target_boot_sha256':expected_target,'title_scope':title_scope,'original_files_unchanged_except':['SYSTEM.CNF']+(['EX/E_SCE.BIN']if narration else [])+(['SLPS_025.29']if stage_title else [])+(['EX/MAP_EFF.BIN']if stage_title or map_cutin else [])+(['EX directory MAP_EFF.BIN size']if map_cutin else []),'scenario_redirect_scope':scenario_scope,'originals_unchanged':True,'runtime_verified':False,'chd_generated':False}
+  report={'schema':'ex-media-dry-plan-v1','boot_filename':MEDIA_BOOT_NAME,'duckstation_id':MEDIA_BOOT_NAME.replace('.',''),'executed':False,'media_written':False,'original_track1_sha256':TRACK1_SHA,'original_track2_sha256':TRACK2_SHA,'original_cue_sha256':CUE_SHA,'build_sha256':expected_build_sha,'new_extents':extents,'allocation_end_exclusive':end,'new_sector_count':51,'root_bytes_used':used,'root_bytes_spare':2048-used,'changed_sectors':changed,'preserved_last_data_sector_sha256':last,'track1_sectors':DATA_SECTORS,'track2_sectors':13650,'volume_sectors':VOLUME,'audio_index01_lba':AUDIO_START,'original_boot_unchanged':not stage_title,'target_boot_sha256':expected_target,'title_scope':title_scope,'original_files_unchanged_except':['SYSTEM.CNF']+(['EX/E_SCE.BIN']if narration else [])+(['SLPS_025.29']if stage_title else [])+(['EX/MAP_EFF.BIN']if stage_title or map_cutin else [])+(['EX directory MAP_EFF.BIN size']if map_cutin else []),'scenario_redirect_scope':scenario_scope,'originals_unchanged':True,'runtime_verified':False,'chd_generated':False}
   if map_cutin:report.update(map_cutin_scope=cutin_scope,target_map=map_target)
   return report,sector_pairs
 

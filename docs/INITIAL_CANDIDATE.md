@@ -4,6 +4,10 @@
 
 4ファイル `SRWEX_candidate_v1.zip.001`〜`.004` を同じフォルダに置き、7-Zip等で `.001` を開いて展開する。中身は `SRWEX_candidate_v1.chd`。
 
+## 初回候補の識別上の注意
+
+この配布済みv1は内部BOOT名が `WRAP.EXE` のため、SRW3改造版とDuckStationのserial `WRAPEXE` が衝突する。SRW3の再開ステートをEXで読み込まず、新規起動を選ぶ。次回生成では内部名を `SRWEXMOD.EXE` に分離する予定。外側のCHD名は従来の `SRWEX_candidate_vN` 形式を維持する。現在配布物・既存ステートは変更していない。
+
 ## 設定
 
 8 MiB RAMを有効にした対応DuckStationで使用する。CHD自体がエミュレーター設定を変更するわけではない。旧版のステートを引き継がず、CHDから新規に起動して確認する。原版CHDとは別物。

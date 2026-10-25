@@ -12,6 +12,10 @@
 - **MAPカットイン**：確認したサイフラッシュ（武器ID349/354）とサイコブラスター（368）について、準備・音声停止・描画後処理を保ち、人物表示・付随音声/台詞・演出待ちを省略する。共用する別演出を直接変更しない。33B追加しても元のfile割当sector内に収まる。全MAP兵器対応とはしない。
 - **音楽rawキャッシュ**：成功した不変rawデータのみ追加RAMに保持し、ヒット時も元低RAM宛先・SDK/SPU処理へ返す。画像キャッシュは追加しない。
 
+## 次回用の識別修正
+
+[DuckStation識別調査](DUCKSTATION_IDENTITY.md)に基づき、次回のISO rootとSYSTEM.CNFのみで内部BOOT名を `WRAP.EXE` → `SRWEXMOD.EXE` に分離するplannerを準備。ゲーム処理・wrapper/core bytes・元EX executable・LBAは不変。既配布v1は未更新で、SRW3ステートから再開しない。
+
 ## 未適用・対象外
 
 会話ウィンドウ変更は本人の明示指示により対象外であり、元EX表示を保持する。現在のタイトル候補は元spriteをそのまま使うため、英語タイトル除外・前後fade短縮は未実装。MAP開始索引再利用は未適用。wrapperのCRCは既に16要素nibble table方式で、原BOOT全body・core全体の照合を維持する。SRW3最新要件との対応は[現行範囲](../requirements/CURRENT_SCOPE.md)に分けて記載する。

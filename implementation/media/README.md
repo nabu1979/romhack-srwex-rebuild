@@ -4,7 +4,9 @@
 
 ## 現在の対象
 
-新領域はWRAP.EXE `232484..232502`、SKIP.BIN `232503..232534`。元の最終data sector `232633` はparity例外があるため、そのまま保持する。既存ファイルのLBA、Track2音声、CUEとその他raw sectorは保全する。
+次回用plannerの内部BOOT名は `SRWEXMOD.EXE`（ローカルbuild artifact名は `WRAP.EXE` のまま）。既配布v1は旧内部名 `WRAP.EXE` であり、このsource変更だけで更新済みとは扱わない。外側CHD名は従来形式を維持する。
+
+新領域はSRWEXMOD.EXE `232484..232502`、SKIP.BIN `232503..232534`。元の最終data sector `232633` はparity例外があるため、そのまま保持する。既存ファイルのLBA、Track2音声、CUEとその他raw sectorは保全する。
 
 - root新2項目、SYSTEMのBOOT名、wrapper/core。
 - 任意のプロローグ・ナレーション分岐変更（`--narration`）。既存dry planは57sector。
