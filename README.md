@@ -4,7 +4,7 @@ PS1版『スーパーロボット大戦EX』のゲームシステムを維持し
 
 ## 現在地
 
-**2026-10-25：EX固有の入力・結果確定・HP表示と元metadata捕捉を統合したprivate coreを生成。プロローグ・タイトル・限定MAPカットイン・音楽rawキャッシュのrecipeを準備。改修CHD生成・verify・再抽出全byte一致まで確認。実ゲーム動作は未確認。**
+**2026-10-25：EX固有の入力・結果確定・HP表示と元metadata捕捉を統合したprivate coreを生成。プロローグ・タイトル・限定MAPカットイン・音楽rawキャッシュのrecipeを準備。改修CHD生成・verify・再抽出全byte一致まで確認。初回候補を非公開Driveへ保存済み。実ゲーム動作は未確認。**
 
 作業容量を確保し、Driveの4分割入力を取得した。外側ZIP内の原ZIPと、その中のBIN 2本・CUEについて全CRCとSHA256を確認。原版BOOTは `SLPS_025.29`、volume IDは `SLPS_02529`。Track 1はMODE2/2352、Track 2はAUDIOである。
 

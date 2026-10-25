@@ -30,7 +30,7 @@
 
 ## 媒体検証の現在地
 
-- 改修候補CHD：347249065 bytes、SHA256 `6962e8439ddd98d9f236305c2e8690576b6567f5a4d9d9e0c81f77b1eb90e33c`。chdman raw/overall SHA1 verify成功。変更は63sectorで、BIN全出力再読戻し・逆復元原SHA・Track2/CUE不変を確認。CHD再抽出全byte一致と、再抽出結果から63sectorの変更を戻した原Track1 SHA一致も確認。Driveへは未保存。
+- 改修候補CHD：347249065 bytes、SHA256 `6962e8439ddd98d9f236305c2e8690576b6567f5a4d9d9e0c81f77b1eb90e33c`。chdman raw/overall SHA1 verify成功。変更は63sectorで、BIN全出力再読戻し・逆復元原SHA・Track2/CUE不変を確認。CHD再抽出全byte一致と、再抽出結果から63sectorの変更を戻した原Track1 SHA一致も確認。整理後の非公開Drive `game-images` へ4分割ZIPを保存し、全partの再読込みSHA256と説明/manifest全文の一致を確認。
 - 原版CHD：347240500 bytes、SHA256 `e816d05359f6aad5f2db4883c9ea71f357729bfb76d04ff9992062b512cb6655`。無改変BIN/CUEから変換し、verify成功、再抽出した両track全byte一致、音声pregap150sector維持を確認。本人依頼により非公開Driveへ4分割ZIPで保存し、全partをDriveから再読込みしてSHA256一致確認済み。
 - いずれも実ゲーム起動確認ではない。原版CHDは改修機能を含まない。
 
