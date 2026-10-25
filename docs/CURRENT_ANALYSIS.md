@@ -45,7 +45,7 @@
 
 [v3診断候補](DIAGNOSTIC_CANDIDATE.md)はv2の変更内容を維持し、専用追加RAMに最初の受付後の拒否理由を残す。タイトル/fade/索引の新変更は含めない。rendererに診断表示を追加せず、ゲームguardを緩めない。診断OFFで5成果物がv2とbyte一致、ONのABI・記録固定・書込み範囲を独立確認した。
 
-CHD verify・両track再展開全byte一致・61sector逆復元原SHA一致後、非公開agent-workへ保存し全partと説明/manifestの全byte読戻しを確認。本人はステート共有を了承したが、まだ取得・実動確認していない。読出し器は公式DuckStation v92形式に限定し、合成入力で4圧縮方式を検証。実ステート未確認を保持する。
+CHD verify・両track再展開全byte一致・61sector逆復元原SHA一致後、非公開agent-workへ保存し全partと説明/manifestの全byte読戻しを確認。本人のversion82ステートを公式旧形式に照合して取得・解析した。診断COREは全byte一致、最初の拒否はB8のmetadata条件。失敗後の現在RAMと凍結値は区別する。[実記録と設計不足](SKIP_RUNTIME_FINDINGS.md)を参照。読出し器は確認した82/92だけを扱い、未知versionは拒否する。スキップ修正成功は未確認。
 
 ## 検証の範囲
 

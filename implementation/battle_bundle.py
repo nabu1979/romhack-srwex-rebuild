@@ -21,7 +21,7 @@ def emit(boot,target_map_effect,map_index=False,diagnostics=False):
     # The caller must derive this exact effect bank from the hash-gated original
     # plus reviewed presentation recipes; this helper never reads a user path.
     spec=capture.reference_spec(target_map_effect)
-    captured=capture.emit(**spec)
+    captured=capture.emit(**spec,diagnostics=diagnostics)
     shown=display.emit(bank_valid=captured['entries']['bank_valid'],roots_valid=captured['entries']['roots_valid'],diagnostics=diagnostics)
     state=DATA['battle_receipt'][0];receipt=DATA['display_receipt'][0]
     ib,_,il=inputs.emit(CODE['battle_input'][0],state,receipt=receipt,diagnostics=diagnostics)
@@ -31,8 +31,12 @@ def emit(boot,target_map_effect,map_index=False,diagnostics=False):
     parts=[('battle_input',fit('battle_input',ib),ib),('battle_control',fit('battle_control',cb),cb),('battle_commit',fit('battle_commit',lb),lb),('result_display',fit('result_display',shown['code']),shown['code']),('metadata_capture',fit('metadata_capture',captured['code']),captured['code']),('init_lifecycle',fit('init_lifecycle',init),init)]
     if diagnostics:
         import diagnostics as diag
-        diagnostic=diag.emit()
+        if map_index:raise ValueError('Metadata diagnostic code slot requires index OFF')
+        diagnostic=diag.emit(metadata=True)
         parts.append(('diagnostics',fit('diagnostics',diagnostic['code']),diagnostic['code']))
+        import metadata_diagnostics as md
+        metadata=md.emit()
+        parts.append(('metadata_diagnostics',fit('map_index',metadata['code']),metadata['code']))
     def jump(address,link=False):
         if address%4 or not 0x80200000<=address<0x80210000:raise ValueError('Resident jump target')
         return ((3 if link else 2)<<26)|((address>>2)&0x3ffffff)

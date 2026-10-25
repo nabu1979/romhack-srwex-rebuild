@@ -23,7 +23,7 @@ def reference_spec(map_eff):
  return {'bank_bytes':len(map_eff),'bank_crc32':zlib.crc32(map_eff)&0xffffffff,
          'critical_words':[(off,struct.unpack_from('<I',map_eff,off)[0]) for off in offsets]}
 
-def emit(bank_crc32, critical_words, bank_bytes=BANK_BYTES):
+def emit(bank_crc32, critical_words, bank_bytes=BANK_BYTES, *, diagnostics=False):
  if bank_bytes not in (BANK_BYTES,BANK_BYTES+33):raise ValueError('EX MAP_EFF allowed length')
  if not isinstance(bank_crc32,int) or not 0<=bank_crc32<=0xffffffff:raise ValueError('CRC32')
  critical_words=list(critical_words)
@@ -32,6 +32,8 @@ def emit(bank_crc32, critical_words, bank_bytes=BANK_BYTES):
  for o,v in critical_words:
   if o%4 or not 0<=o<=BANK_BYTES-4 or not 0<=v<=0xffffffff:raise ValueError('Critical range')
  a=m.Assembler(CODE)
+ dp=Path(__file__).resolve().parents[1]/"battle-skip/metadata_diagnostics.py"
+ ds=importlib.util.spec_from_file_location("ex_capture_metadata_diagnostics",dp);dm=importlib.util.module_from_spec(ds);ds.loader.exec_module(dm)
  def ld(r,o=0,b='s0',w=4):a.i({1:36,2:37,4:35}[w],r,b,o,'load');a.nop()
  def st(r,o=0,b='s0',w=4):a.i({1:40,2:41,4:43}[w],r,b,o,'store')
  def ne(x,y,l):a.b(5,x,y,l);a.nop()
@@ -68,6 +70,7 @@ def emit(bank_crc32, critical_words, bank_bytes=BANK_BYTES):
  a.li('t0',0x80122758);ld('t0',0,'t0');check('t0',0x80122718,'original_only');a.li('t0',0x80122734);ld('t0',0,'t0');a.addr('t9','raw_observer');ne('t0','t9','original_only');ld('s1',EPOCH);a.li('t0',0xffffffff);eq('s1','t0','original_only')
  a.label('operand_ok');ld('t0',0,'s2',1);check('t0',0x1d,'original_only');ld('t0',1,'s2',1);ne('t0','zero','original_only')
  a.add('s1','s1',1);st('s1',EPOCH);st('s1',LATCH);st('s2',OPERAND);a.li('t0',1);st('t0',AUTH);st('t0',ARMED)
+ dm.event(a,1,diagnostics)
  call(ORIGINAL);st('v0',36,'sp');st('v1',40,'sp');check('v0',0xD002,'finish')
  a.li('a0',0);call(SYNC);ne('v0','zero','finish');call('bank_valid');eq('v0','zero','finish')
  ld('t0',EPOCH);ne('t0','s1','finish');ld('t0',AUTH);check('t0',1,'finish');ld('t0',ARMED);check('t0',1,'finish')
@@ -76,7 +79,7 @@ def emit(bank_crc32, critical_words, bank_bytes=BANK_BYTES):
  a.li('t0',0x8018D4DC);a.li('t1',PAYLOAD+238);a.li('t2',544);call('copy')
  # A later invalidation can never leave this same-epoch payload admitted.
  ld('t0',EPOCH);ne('t0','s1','finish');ld('t0',AUTH);check('t0',1,'finish');st('s1',CAPTURE_EPOCH);a.li('t0',1);st('t0',CAPTURED)
- a.label('finish');st('zero',ARMED);ld('v0',36,'sp');ld('v1',40,'sp');epilogue()
+ a.label('finish');dm.event(a,2,diagnostics);st('zero',ARMED);ld('v0',36,'sp');ld('v1',40,'sp');epilogue()
  a.label('original_only');st('zero',BASE);st('zero',CANDIDATE)
  a.label('original_passthrough');call(ORIGINAL);epilogue()
  a.label('raw_observer');prologue();a.li('s3',0)

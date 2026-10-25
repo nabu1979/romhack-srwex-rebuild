@@ -65,8 +65,9 @@ def build(boot_path,out,map_eff_path=None,battle=False,map_cutin=False,title_cha
  if battle:
   source_paths += [ROOT/n for n in ['implementation/battle_bundle.py','implementation/layout.py','implementation/runtime_init.py','tools/verify_runtime_hooks.py','analysis/battle-skip/control_component.py','analysis/battle-skip/input_issuer.py','analysis/battle-skip/lifecycle_component.py','analysis/result-display/capture_component.py','analysis/result-display/native_display.py']]
  if diagnostics:
+  need(not map_index,'Diagnostic metadata and map index code slots are exclusive')
   need(battle,'Diagnostics require battle integration')
-  source_paths += [ROOT/'analysis/battle-skip/diagnostics.py']
+  source_paths += [ROOT/'analysis/battle-skip/diagnostics.py',ROOT/'analysis/battle-skip/metadata_diagnostics.py']
  if map_index:
   need(battle,'Index root cancellation requires battle lifecycle')
   source_paths += [ROOT/'analysis/map-start-index/native_cache.py',ROOT/'analysis/map-start-index/contract.py']
