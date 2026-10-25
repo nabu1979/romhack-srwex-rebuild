@@ -4,11 +4,11 @@ PS1版『スーパーロボット大戦EX』のゲームシステムを維持し
 
 ## 現在地
 
-**2026-10-25：EX固有の入力・結果確定・HP表示と元metadata捕捉を統合したprivate coreを生成。プロローグ・タイトル・限定MAPカットイン・音楽rawキャッシュのrecipeを準備。改修CHD生成とchdman verifyまで確認。実ゲーム動作は未確認。**
+**2026-10-25：EX固有の入力・結果確定・HP表示と元metadata捕捉を統合したprivate coreを生成。プロローグ・タイトル・限定MAPカットイン・音楽rawキャッシュのrecipeを準備。改修CHD生成・verify・再抽出全byte一致まで確認。実ゲーム動作は未確認。**
 
 作業容量を確保し、Driveの4分割入力を取得した。外側ZIP内の原ZIPと、その中のBIN 2本・CUEについて全CRCとSHA256を確認。原版BOOTは `SLPS_025.29`、volume IDは `SLPS_02529`。Track 1はMODE2/2352、Track 2はAUDIOである。
 
-[入力・検証一覧](docs/INPUTS.json)、[原版構造](docs/ORIGINAL_BASELINE.md)。改修CHD生成・verify済み、再抽出一致は容量確保待ち。全sector EDC/ECC正常やエミュレーター実動は未確認。ファイル名だけで識別したものではないが、全地域・改訂版互換性は主張しない。
+[入力・検証一覧](docs/INPUTS.json)、[原版構造](docs/ORIGINAL_BASELINE.md)。改修CHD生成・verify・再抽出一致済み。全sector EDC/ECC正常やエミュレーター実動は未確認。ファイル名だけで識別したものではないが、全地域・改訂版互換性は主張しない。
 
 原版の無改変CHDは、両trackの再抽出全byte一致・音声pregap保全・verifyを確認し、本人指定の非公開Driveへ保存した。4分割ZIPをDriveから全内容再読込みし、全partのSHA256一致を確認済み。改修候補とは別物である。
 
@@ -30,6 +30,8 @@ PS1版『スーパーロボット大戦EX』のゲームシステムを維持し
 4. [原処理調査・部品実装の現在地](docs/CURRENT_ANALYSIS.md)
 
 SRW3の完成基準は `10b3cf948b99e16ca9bc5906ca429b4b3ecfc79a`。現行要件は最新main `10b012316b654532070ddff5b3f4336ddf877293` を再取得して照合した。本人が試した範囲で正常動作と戦闘スキップを確認した版を参照する。画像は元処理に戻し、音楽の不変raw読込み結果だけをキャッシュして元の低RAM宛先・SDK処理へ返す構成であり、画像常駐版や高RAM音声pointerの直接利用を採用基準にしない。EXの動作成功を意味しない。
+
+初回候補の設定・含む変更・未適用項目は[初回候補](docs/INITIAL_CANDIDATE.md)を参照。
 
 ## 保存方針
 

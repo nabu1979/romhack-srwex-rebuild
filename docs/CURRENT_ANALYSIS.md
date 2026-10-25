@@ -1,6 +1,6 @@
 # EXの実装現在地
 
-2026-10-25。入力原本不変。private core生成と部品／接続モデル、63sector変更の新規BIN/CUE全読戻し、CHD生成・verifyまで実施。改修CHDの実ゲーム動作は未確認。
+2026-10-25。入力原本不変。private core生成と部品／接続モデル、63sector変更の新規BIN/CUE全読戻し、CHD生成・verify・再抽出全byte一致まで実施。改修CHDの実ゲーム動作は未確認。
 
 ## 統合した候補
 
@@ -30,7 +30,7 @@
 
 ## 媒体検証の現在地
 
-- 改修候補CHD：347249065 bytes、SHA256 `6962e8439ddd98d9f236305c2e8690576b6567f5a4d9d9e0c81f77b1eb90e33c`。chdman raw/overall SHA1 verify成功。変更は63sectorで、BIN全出力再読戻し・逆復元原SHA・Track2/CUE不変を確認。CHD再抽出一致は容量確保待ち。Driveへは未保存。
+- 改修候補CHD：347249065 bytes、SHA256 `6962e8439ddd98d9f236305c2e8690576b6567f5a4d9d9e0c81f77b1eb90e33c`。chdman raw/overall SHA1 verify成功。変更は63sectorで、BIN全出力再読戻し・逆復元原SHA・Track2/CUE不変を確認。CHD再抽出全byte一致と、再抽出結果から63sectorの変更を戻した原Track1 SHA一致も確認。Driveへは未保存。
 - 原版CHD：347240500 bytes、SHA256 `e816d05359f6aad5f2db4883c9ea71f357729bfb76d04ff9992062b512cb6655`。無改変BIN/CUEから変換し、verify成功、再抽出した両track全byte一致、音声pregap150sector維持を確認。本人依頼により非公開Driveへ4分割ZIPで保存し、全partをDriveから再読込みしてSHA256一致確認済み。
 - いずれも実ゲーム起動確認ではない。原版CHDは改修機能を含まない。
 
