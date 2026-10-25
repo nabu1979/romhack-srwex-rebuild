@@ -1,49 +1,35 @@
-# EX原処理と実装準備
+# EXの実装現在地
 
-2026-10-25。原媒体は未変更、改修CHD未生成、実ゲーム未確認。
+2026-10-25。入力原本不変。private core生成と部品／接続モデル確認まで実施。改修CHDの実ゲーム動作は未確認。
 
-## 戦闘制御：同系でも同一仕様とはしない
+## 統合した候補
 
-- EXのhandler tableから89/sub04（計算入口）・89/sub05（結果確定）を独立確認。通常/移動後/敵側の呼出しには対応候補がある。
-- 計算入口から結果確定直前までの命令構造はSRW3と一致するが、内部helperの呼出先全体やデータ条件まで同一と証明したものではない。
-- **EXの結果確定処理にはSRW3との構造差がある。** SRW3にある識別値条件付きの状態更新ブロックがEXの対応箇所に存在しない。名称や技能の意味は未確定。SRW3の確定処理を移植せず、EX原本を一度通す。
-- 本人の特殊技能差の指摘を受け、演出経路と共有後処理に効果・資源消費・防御側状態更新が残っていないかを優先監査する。未知分類は通常演出へ戻し、全技能対応済みとはしない。
-- 数字/HP表示scriptの一致は、表示poolやVRAM・metadataの所有権一致を意味しない。EXの表示所有権は調査中。敵側は固定depthを仮定せず元promptのfull prefixを捕捉・照合する。SRW3の私有表示metadataをそのまま持ち込まない。
+- **プロローグ**：EXの3群だけの対象ナレーションredirectと、R1保持中の6内部更新上限。本文・BGM・通常入力・元の全文スキップを保持する。倍率は体感検証していない。
+- **ステージタイトル**：3経路の専用背景をMAP上の表示へ変え、元タイトルspriteを維持。専用音声を抑止し、末尾の読取り待ちを延長する。
+- **□の戦闘スキップ**：通常／移動後／敵側の元確認画面を認証し、release→単独押下、menu選択・元コマンド・全VM prefixを照合する。元計算→元の短絡分岐→共有資源/効果処理→限定的HP表示→元の結果確定一回という順序。独自のHP・報酬・技能状態書換えはしない。通常miss/hit/撃破、確認済みの防御/回避、結果が空の無反撃を限定判定し、未分類・代替対象・回復などは元演出へ戻す。
+- **HP表示**：EXの元描画API・task pool・queue・metadataを限定的に借用し、退役・復元frame後に返す。原89/09を丸呼びしない。計算前のraw記録へ資源を巻き戻さず、共有後処理後の状態を保存復元する。
+- **metadata捕捉**：元のStoreImage退避についてraw転送成功一件と元DrawSync成功を確認し、782Bだけ捕捉。現在のMAP_EFF全域CRCと重要script完全一致を要求する。候補RAM基底を全ゲーム共通の確定ロード先とは主張しない。MAP_EFF読込要求時に失効させる。同一scriptを保った別の画像資産遷移は実動未確認。
+- **MAPカットイン**：確認したサイフラッシュ（武器ID349/354）とサイコブラスター（368）について、準備・音声停止・描画後処理を保ち、人物表示・付随音声/台詞・演出待ちを省略する。共用する別演出を直接変更しない。33B追加しても元のfile割当sector内に収まる。全MAP兵器対応とはしない。
+- **音楽rawキャッシュ**：成功した不変rawデータのみ追加RAMに保持し、ヒット時も元低RAM宛先・SDK/SPU処理へ返す。画像キャッシュは追加しない。
 
-読取専用再確認：`python -B tools/verify_battle_contract.py private/original-identity/BOOT.bin`。
+## 未適用・対象外
 
-## 音楽rawキャッシュ部品
+会話ウィンドウ変更は本人の明示指示により対象外であり、元EX表示を保持する。現在のタイトル候補は元spriteをそのまま使うため、英語タイトル除外・前後fade短縮は未実装。MAP開始索引再利用・同値CRC高速化も未適用。SRW3最新要件との対応は[現行範囲](../requirements/CURRENT_SCOPE.md)に分けて記載する。
 
-[自作sourceと契約](../analysis/music-cache/README.md)。EXの2つのmusic read、allocator、正常no-decode完了を個別preimageで同定して部品を実装した。元低RAM宛先・SDK/SPU・画像処理は変更しない。
+## 検証の範囲
 
-EX原caller/allocator/完了命令を使う合成モデルで、A→B→A、padding、元state差分、古いjob拒否、busy順序、範囲外fallback、世代overflowを確認。実CD DMA/SPU・実音声の試験ではない。音楽部品と3群のプロローグ限定callbackを、領域衝突・元BOOT preimage確認付きで64KiB coreへ統合した。戦闘skipは未組込み。ステージタイトルは原sprite経路を保つ任意recipeを別途統合し、wrapperの対象BOOT CRCと一致させる。
+原BOOTのSHAと各hook preimage、core内コード/状態/5MiB音楽領域の非重複、8MiB bootstrap、合成MIPSの分岐・load delay・ABI・取消・繰返し・正常/故障経路を確認した。rendererと結果確定glueを実際の生成コードで接続したモデルにより、復元frameから元commitが一度だけ実行されることを確認した。原ゲーム処理・GPU・CD/DMA・SPUの一部は明示したstubであり、エミュレーター試験の代わりではない。
 
-## ローダー部品
+媒体writerは新規出力専用。原Track1/2/CUEの全hash、生成物、変更sector閉集合、全出力読戻し、逆復元SHAを検証する。未変更sectorのparityを勝手に修復しない。公開・Drive保存は別途扱う。
 
-[EX専用bootstrap](../implementation/loader/README.md)。原BOOTのhash/entry/load/stackを固定し、8MiB検査・低RAM staging・CRC・cache flush・全preimage後のhook公開を維持。合成モデルで正常/故障11経路と2サイズ境界を確認。実BIOSは未確認。
+## 再現入口
 
-## 次の判断
+- `tools/verify_runtime_hooks.py`：元BOOTと16 hook wordの認証。
+- `implementation/build_core.py --battle --map-cutin`：私的なcore/wrapper生成。原版BOOT/MAP_EFF入力を指定する。
+- `implementation/layout.py`：固定された追加RAM領域。
+- `analysis/battle-skip/`：入力・計算receipt・D0・commit/root連携。
+- `analysis/result-display/`：元metadata捕捉と限定表示。
+- `analysis/presentation/map_cutin_plan.py`：限定2演出のpure-copy recipe。
+- `implementation/media/`：計画と新規媒体出力。
 
-特殊技能の原処理保全と表示所有権が判明するまで戦闘skipを媒体へ組み込まない。プロローグはEXの3群だけを対象とした入力guardとナレーションredirect候補を確認した。既存画像処理はそのままとする。
-
-## 私的な初期core
-
-`implementation/build_core.py` は原版BOOTのhashを照合し、音楽部品とプロローグcallbackだけを結合する。原callbackを保持しtask pointerのみ差替え候補にする。core `822d350fe8df286298a7d2a45015cf8f07c2b46c32276a8ff44a94dfaf24a000`（65,536 bytes）、wrapper `cbcd07a513e7ccb385ad3c1fda47e5995a54f01d3038257ef9fd7f4376b95912`（38,912 bytes）。元ROMは変更せず、出力は私的領域で全量読戻し確認した。
-
-これは未完成の統合準備物。ナレーションredirectは別のscenario recipe、戦闘skipは未統合。タイトル込み候補は別のprivate buildとして保持する。ゲーム実動や完成配布物として扱わない。
-
-## 原版短絡経路と未設置制御部
-
-EXの計算後D0には元から短絡分岐があり、3つの処理を省略して元の共有後処理へ合流する。原条件のまま残る89/0Eの資源/状態更新や、EX固有の結果確定へ直接飛ばさない。[未設置制御部](../analysis/battle-skip/README.md)は元計算receiptとexact D0分岐だけをモデル確認した。
-
-**入力issuerとHP表示が揃っていないため設置不可。** prefix一致だけを入力の真正性とせず、原prompt/menu、release/press、cancel、actor/recipient条件を独立に確認する。未分類技能を通常flagだけで許可しない。制御部を現在のcoreへ混ぜていない。
-
-[EX固有ステージタイトル候補](../analysis/presentation/STAGE_TITLE.md)は原sprite演出を保つ。任意title recipe込みのwrapper CRCと原BOOT preimageの非重複を確認し、媒体dry planは60sector候補まで。媒体書込み・ゲーム確認は未実施。
-
-## 入力・表示の現在の境界
-
-元promptのmenu種別・選択位置・mapped入力・通常/移動後/敵側callerを独立確認した。□だけの押下、同promptでのrelease、再promptでの失効を持つissuerを準備中。元の確認入力へ補助し、raw入力bankを書き換えない。
-
-EXにも元のVRAMメタデータをRAMへStoreImageする経路がある。転送完了後の小さな不変metadata捕捉が候補だが、GPU完了と所有世代、最初のskip前に準備できることは未確定。SRW3の抽出metadata流用や元ゲーム状態処理の再実行で代用しない。
-
-MAP兵器のキャラクターcut-in除外は追加要件。対象機体・武器の例を確認中で、通常MAP効果や能力/資源処理を一括省略しない。
+未知の特殊技能を通常flagだけで対応済みにしない。実機確認前に「完成」「全map/全技能対応」としない。

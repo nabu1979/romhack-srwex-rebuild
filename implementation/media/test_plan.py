@@ -100,4 +100,22 @@ if __name__=='__main__':
  try:m.root_edit(new,{'WRAP.EXE':(232484,38912),'SKIP.BIN':(232503,65536)},59)
  except ValueError:pass
  else:raise AssertionError('duplicate names accepted')
- print(json.dumps({'status':'PASS','synthetic_sector_cases':9,'independent_polynomial_reference':True,'root_original_preservation':True,'duplicate_name_rejected':True,'game_media_read':False}))
+ # Only the target directory record's two endian size fields may change.
+ exrows=[dir_record(b'\0',23,2048,2),dir_record(b'\1',22,2048,2),dir_record(b'MAP_EFF.BIN;1',200,53826),dir_record(b'OTHER.BIN;1',300,91)]
+ ex=directory(exrows);changed=m.directory_size_edit(ex,b'MAP_EFF.BIN;1',200,53826,53859)
+ off=len(exrows[0])+len(exrows[1]);assert changed[:off+10]==ex[:off+10] and changed[off+18:]==ex[off+18:]
+ rows=p.directory_records(changed);assert rows[2]['size']==53859 and rows[2]['lba']==200 and rows[3]['size']==91
+ for data,lba,old_size,new_size in [(ex,201,53826,53859),(ex,200,53825,53859),(ex,200,53826,55297),(ex,200,53826,53826),(directory(exrows+[exrows[2]]),200,53826,53859)]:
+  try:m.directory_size_edit(data,b'MAP_EFF.BIN;1',lba,old_size,new_size)
+  except ValueError:pass
+  else:raise AssertionError('unsafe directory update accepted')
+ # Appended bytes consume only authenticated zero tail in unchanged allocation.
+ import io
+ old=bytes((i*13)%256 for i in range(2015));new=old+b'X'*33
+ raw=reference_sector(0,old.ljust(2048,b'\0'));out=m.file_sector_payloads(io.BytesIO(raw),{'lba':0,'size':2015},old,new)
+ assert out=={0:new}
+ bad=reference_sector(0,old+b'X'+bytes(32))
+ try:m.file_sector_payloads(io.BytesIO(bad),{'lba':0,'size':2015},old,new)
+ except ValueError:pass
+ else:raise AssertionError('nonzero original padding accepted')
+ print(json.dumps({'status':'PASS','synthetic_sector_cases':9,'independent_polynomial_reference':True,'root_original_preservation':True,'duplicate_name_rejected':True,'game_media_read':False,'directory_size_only':True,'unsafe_directory_rejections':5,'append_padding_guard':True}))

@@ -58,11 +58,39 @@ def root_edit(data,extents,system_size):
   need(new[name]==(row[:10]+bi(system_size)+row[18:]if name==b'SYSTEM.CNF;1'else row),'Root original row preserved')
  return packed.ljust(2048,b'\0'),len(packed)
 
+def directory_size_edit(data,ident,lba,old_size,new_size):
+ need(new_size>old_size and (new_size+DATA-1)//DATA==(old_size+DATA-1)//DATA,'Same allocated sectors')
+ s.directory_records(data);out=bytearray(data);pos=0;hits=[]
+ while pos<len(data):
+  size=data[pos]
+  if not size:pos=min((pos//DATA+1)*DATA,len(data));continue
+  row=s.record(data[pos:pos+size])
+  if row['id']==ident:
+   need(not row['directory'] and row['lba']==lba and row['size']==old_size,'Exact original directory record')
+   hits.append(pos);out[pos+10:pos+18]=bi(new_size)
+  pos+=size
+ need(len(hits)==1,'Unique target directory record')
+ at=hits[0];need(out[:at+10]==data[:at+10] and out[at+18:]==data[at+18:],'Only directory size changed')
+ s.directory_records(out);return bytes(out)
+
+def file_sector_payloads(f,row,old,new):
+ need(len(old)==row['size'] and len(new)>=len(old),'Original file size')
+ need((len(old)+DATA-1)//DATA==(len(new)+DATA-1)//DATA,'Preserve original file allocation')
+ out={}
+ for i in range((len(old)+DATA-1)//DATA):
+  lba=row['lba']+i;payload=s.validate_sector(readsector(f,lba),lba)
+  old_chunk=old[i*DATA:(i+1)*DATA];chunk=new[i*DATA:(i+1)*DATA]
+  need(payload[:len(old_chunk)]==old_chunk,'Original sector file bytes')
+  if len(new)>len(old) and i==(len(old)-1)//DATA:need(not any(payload[len(old_chunk):]),'Original file tail padding zero')
+  changed=chunk+payload[len(chunk):]
+  if changed!=payload:out[lba]=changed
+ return out
+
 def read_regular_bytes(path):
  with regular(path)as f:
   before=fingerprint(f);data=f.read();need(fingerprint(f)==before,"Input changed while reading");return data
 
-def _prepare_media(track1,track2,cue,core_dir,expected_build_sha,narration=False,stage_title=False):
+def _prepare_media(track1,track2,cue,core_dir,expected_build_sha,narration=False,stage_title=False,map_cutin=False):
  report_bytes=read_regular_bytes(core_dir/'BUILD.json');need(sha(report_bytes)==expected_build_sha,'Reviewed BUILD hash')
  build=json.loads(report_bytes);core=read_regular_bytes(core_dir/'CORE.bin');wrapper=read_regular_bytes(core_dir/'WRAP.EXE')
  need(build['boot_sha256']==BOOT_SHA and build['whole_core_layout_reviewed']is True,'Reviewed EX core')
@@ -84,16 +112,26 @@ def _prepare_media(track1,track2,cue,core_dir,expected_build_sha,narration=False
   for name,blob in [('WRAP.EXE',wrapper),('SKIP.BIN',core)]:
    start,size=extents[name]
    for i in range((size+DATA-1)//DATA):payloads[start+i]=blob[i*DATA:(i+1)*DATA].ljust(DATA,b'\0')
-  title_scope=None
-  if stage_title:
-   p=Path(__file__).resolve().parents[2]/'analysis/presentation/stage_title_plan.py';spec=importlib.util.spec_from_file_location('ex_title_plan',p);t=importlib.util.module_from_spec(spec);spec.loader.exec_module(t)
-   original_eff=readfile(f,entries['EX/MAP_EFF.BIN']);new_boot,new_eff,title_scope=t.transformed_copy(boot,original_eff)
-   need(sha(new_boot)==expected_target and read_regular_bytes(core_dir/'TITLE_BOOT.bin')==new_boot and read_regular_bytes(core_dir/'TITLE_MAP_EFF.bin')==new_eff,'Exact reviewed title transformations')
-   for name,old,new in [('SLPS_025.29',boot,new_boot),('EX/MAP_EFF.BIN',original_eff,new_eff)]:
-    row=entries[name]
-    for i in range((len(old)+DATA-1)//DATA):
-     if old[i*DATA:(i+1)*DATA]!=new[i*DATA:(i+1)*DATA]:
-      lba=row['lba']+i;need(lba not in payloads,'No media patch collision');payload=s.validate_sector(readsector(f,lba),lba);chunk=new[i*DATA:(i+1)*DATA];payloads[lba]=chunk+payload[len(chunk):]
+  title_scope=None;cutin_scope=None;map_target=None
+  if stage_title or map_cutin:
+   original_eff=readfile(f,entries['EX/MAP_EFF.BIN']);new_eff=original_eff
+   if stage_title:
+    p=Path(__file__).resolve().parents[2]/'analysis/presentation/stage_title_plan.py';spec=importlib.util.spec_from_file_location('ex_title_plan',p);t=importlib.util.module_from_spec(spec);spec.loader.exec_module(t)
+    new_boot,new_eff,title_scope=t.transformed_copy(boot,original_eff)
+    need(sha(new_boot)==expected_target and read_regular_bytes(core_dir/'TITLE_BOOT.bin')==new_boot and read_regular_bytes(core_dir/'TITLE_MAP_EFF.bin')==new_eff,'Exact reviewed title transformations')
+    for lba,payload in file_sector_payloads(f,entries['SLPS_025.29'],boot,new_boot).items():
+     need(lba not in payloads,'No BOOT media patch collision');payloads[lba]=payload
+   if map_cutin:
+    p=Path(__file__).resolve().parents[2]/'analysis/presentation/map_cutin_plan.py';spec=importlib.util.spec_from_file_location('ex_map_cutin_plan',p);t=importlib.util.module_from_spec(spec);spec.loader.exec_module(t)
+    new_eff,cutin_scope=t.transformed_copy(boot,new_eff)
+    need(read_regular_bytes(core_dir/'TARGET_MAP_EFF.bin')==new_eff,'Exact reviewed final MAP transformation')
+    need(build.get('target_map_effect_sha256')==sha(new_eff) and build.get('map_cutin')==cutin_scope,'Reviewed BUILD final MAP contract')
+    row=entries['EX'];old_dir=readfile(f,row);new_dir=directory_size_edit(old_dir,b'MAP_EFF.BIN;1',entries['EX/MAP_EFF.BIN']['lba'],len(original_eff),len(new_eff))
+    for lba,payload in file_sector_payloads(f,row,old_dir,new_dir).items():
+     need(lba not in payloads,'No EX directory patch collision');payloads[lba]=payload
+   for lba,payload in file_sector_payloads(f,entries['EX/MAP_EFF.BIN'],original_eff,new_eff).items():
+    need(lba not in payloads,'No MAP patch collision');payloads[lba]=payload
+   map_target={'sha256':sha(new_eff),'size':len(new_eff),'lba':entries['EX/MAP_EFF.BIN']['lba'],'same_sector_allocation':True}
   scenario_scope=None
   if narration:
    p=Path(__file__).resolve().parents[2]/'analysis/presentation/prologue_plan.py';spec=importlib.util.spec_from_file_location('ex_prologue_plan',p);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
@@ -109,11 +147,12 @@ def _prepare_media(track1,track2,cue,core_dir,expected_build_sha,narration=False
    else:s.validate_sector(old,lba)
    new[24:2072]=payload;new=s.regenerated(new);need(new!=old,'Nonempty change');need(s.validate_sector(new,lba)==payload,'New sector validation');changed.append({'lba':lba,'before_sha256':sha(old),'after_sha256':sha(new)});sector_pairs[lba]=(old,bytes(new))
   need(FREE_END not in payloads,'Preserve final parity exception');need([fingerprint(x)for x in(f,a,c)]==before,'Original inputs unchanged')
-  report={'schema':'ex-media-dry-plan-v1','executed':False,'media_written':False,'original_track1_sha256':TRACK1_SHA,'original_track2_sha256':TRACK2_SHA,'original_cue_sha256':CUE_SHA,'build_sha256':expected_build_sha,'new_extents':extents,'allocation_end_exclusive':end,'new_sector_count':51,'root_bytes_used':used,'root_bytes_spare':2048-used,'changed_sectors':changed,'preserved_last_data_sector_sha256':last,'track1_sectors':DATA_SECTORS,'track2_sectors':13650,'volume_sectors':VOLUME,'audio_index01_lba':AUDIO_START,'original_boot_unchanged':not stage_title,'target_boot_sha256':expected_target,'title_scope':title_scope,'original_files_unchanged_except':['SYSTEM.CNF']+(['EX/E_SCE.BIN']if narration else [])+(['SLPS_025.29','EX/MAP_EFF.BIN']if stage_title else []),'scenario_redirect_scope':scenario_scope,'originals_unchanged':True,'runtime_verified':False,'chd_generated':False}
+  report={'schema':'ex-media-dry-plan-v1','executed':False,'media_written':False,'original_track1_sha256':TRACK1_SHA,'original_track2_sha256':TRACK2_SHA,'original_cue_sha256':CUE_SHA,'build_sha256':expected_build_sha,'new_extents':extents,'allocation_end_exclusive':end,'new_sector_count':51,'root_bytes_used':used,'root_bytes_spare':2048-used,'changed_sectors':changed,'preserved_last_data_sector_sha256':last,'track1_sectors':DATA_SECTORS,'track2_sectors':13650,'volume_sectors':VOLUME,'audio_index01_lba':AUDIO_START,'original_boot_unchanged':not stage_title,'target_boot_sha256':expected_target,'title_scope':title_scope,'original_files_unchanged_except':['SYSTEM.CNF']+(['EX/E_SCE.BIN']if narration else [])+(['SLPS_025.29']if stage_title else [])+(['EX/MAP_EFF.BIN']if stage_title or map_cutin else [])+(['EX directory MAP_EFF.BIN size']if map_cutin else []),'scenario_redirect_scope':scenario_scope,'originals_unchanged':True,'runtime_verified':False,'chd_generated':False}
+  if map_cutin:report.update(map_cutin_scope=cutin_scope,target_map=map_target)
   return report,sector_pairs
 
-def plan(track1,track2,cue,core_dir,expected_build_sha,narration=False,stage_title=False):
- return _prepare_media(track1,track2,cue,core_dir,expected_build_sha,narration,stage_title)[0]
+def plan(track1,track2,cue,core_dir,expected_build_sha,narration=False,stage_title=False,map_cutin=False):
+ return _prepare_media(track1,track2,cue,core_dir,expected_build_sha,narration,stage_title,map_cutin)[0]
 
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--track1',type=Path,required=True);p.add_argument('--track2',type=Path,required=True);p.add_argument('--cue',type=Path,required=True);p.add_argument('--core-dir',type=Path,required=True);p.add_argument('--expected-build-sha256',required=True);p.add_argument('--narration',action='store_true');p.add_argument('--stage-title',action='store_true');x=p.parse_args();print(json.dumps(plan(x.track1,x.track2,x.cue,x.core_dir,x.expected_build_sha256,x.narration,x.stage_title),indent=2))
+ p=argparse.ArgumentParser();p.add_argument('--track1',type=Path,required=True);p.add_argument('--track2',type=Path,required=True);p.add_argument('--cue',type=Path,required=True);p.add_argument('--core-dir',type=Path,required=True);p.add_argument('--expected-build-sha256',required=True);p.add_argument('--narration',action='store_true');p.add_argument('--stage-title',action='store_true');p.add_argument('--map-cutin',action='store_true');x=p.parse_args();print(json.dumps(plan(x.track1,x.track2,x.cue,x.core_dir,x.expected_build_sha256,x.narration,x.stage_title,x.map_cutin),indent=2))

@@ -9,9 +9,10 @@
 - root新2項目、SYSTEMのBOOT名、wrapper/core。
 - 任意のプロローグ・ナレーション分岐変更（`--narration`）。既存dry planは57sector。
 - 任意のEX専用タイトル変更（`--stage-title`）。ナレーション込みの既存dry planは60sector。タイトル付きwrapperのBOOT hashと`TITLE_BOOT.bin`、`TITLE_MAP_EFF.bin`を再照合する。元BOOT不変との旧説明はこのオプションには当てはまらない。
+- 任意の限定MAP兵器演出分岐変更（`--map-cutin`）。原本→任意タイトル変更→cut-in recipeの順で再生成し、BUILDのrecipe/最終hashと`TARGET_MAP_EFF.bin`を照合する。`TITLE_MAP_EFF.bin`は従来どおりタイトル変更だけの中間物。MAP_EFFを53826→53859 bytesへ33 bytes拡張するが元27sector（55296 bytes）内に収める。原末尾paddingが全0であることを必須とし、EXディレクトリの当該recordの長さ2endian欄だけ変更、LBAや他recordを保全する。変化sectorは実際の差分から算出し、固定数を仮定しない。
 - root空き566 bytes。原媒体dry planは限定されたディレクトリ・対象ファイル・新領域を確認したもので、全data sectorのparity正常を主張しない。
 
-戦闘スキップは統合先coreが別途レビューされるまで未組込み。MAP兵器cut-inも未組込み。このwriterの追加だけで実装・実機確認済みとはしない。EXタイトルの静的範囲・未確認事項は`../../analysis/presentation/STAGE_TITLE.md`を参照。
+戦闘スキップは統合先coreが別途レビューされるまで未組込み。MAP兵器cut-inは下記の限定recipeを選択できるが、writerの対応だけで媒体への組込み済みとは扱わない。このwriterの追加だけで実装・実機確認済みとはしない。EXタイトルの静的範囲・未確認事項は`../../analysis/presentation/STAGE_TITLE.md`を参照。
 
 ## 新規出力の必須照合
 
@@ -29,7 +30,7 @@
 
 ## 検証（合成fixtureのみ）
 
-- `test_plan.py`：独立ECC計算と9合成sectorの比較、root元record保全、重複拒否。
+- `test_plan.py`：独立ECC計算と9合成sectorの比較、root元record保全、重複拒否、EXディレクトリの長さ欄のみ更新、危険な更新5例拒否、同一割当内appendと非zero padding拒否。
 - `test_apply.py`：小さな合成BIN/CUEの出力→全再読込→逆復元、音声/CUE保全、意図的な最終parity例外保全。
 - 負例9件：既存出力、plan hash不一致、symlink出力/入力/親、原本不一致、sector hash不一致・余分sector、書込み後の改変。
 - 合成end-to-end試験ではplannerと原本identity定数をfixture用にmockする。production CLIにidentity overrideはない。実ゲーム媒体は開かない。

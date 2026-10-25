@@ -100,6 +100,18 @@ def verify(path):
         need(read(site, 1) == b'\x05', 'Original short call')
         displacement = struct.unpack('<h', read(site + 1, 2))[0]
         need(site + 1 + displacement == target, 'Original short-call target')
+    # Original initialized ownership declarations, not arbitrary low-RAM pointers.
+    original_tables = {
+        0x80133C34: 0x8019C000,
+        0x80133C38: 0x8019A218,
+        0x80133C44: 0x8019AC28,
+        0x80133C48: 0x8019A6B8,
+        0x80133C4C: 0x8019B9C0,
+    }
+    for address, expected in original_tables.items():
+        eq(address, expected)
+    need(0x8019A218 + 74 * 16 == 0x8019A6B8, 'Original unit region extent')
+    need(0x8019AC28 + 74 * 30 <= 0x8019B9C0, 'Conservative raw subset extent')
     contexts = {
         'player_prompt': (0x80011DDC, 32),
         'enemy_prompt': (0x80011D67, 32),
@@ -115,6 +127,7 @@ def verify(path):
         'handlers': {hex(k): hex(v) for k, v in handlers.items()},
         'vm': {'operand': '0x80133e88', 'depth': '0x80133ea8',
                'return_prefix': '0x80148c18', 'gp': '0x80133c00'},
+        'original_table_initializers': {hex(k): hex(v) for k, v in original_tables.items()},
         'calculation': '0x8008d6dc', 'commit': '0x8008ec18',
         'enemy_call_site': hex(call_site), 'enemy_return': '0x8001743f',
         'enemy_call_target': '0x80011bbb',

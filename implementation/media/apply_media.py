@@ -84,15 +84,15 @@ def copy_verified(source,dest,expected):
     need(h.hexdigest()==expected,'Copied original SHA')
     with p.regular(dest) as output:need(p.hashfile(output)==expected,'Copied file reread SHA')
 
-def apply(track1,track2,cue,core_dir,plan_path,expected_plan_sha,expected_build_sha,output,narration=False,stage_title=False):
+def apply(track1,track2,cue,core_dir,plan_path,expected_plan_sha,expected_build_sha,output,narration=False,stage_title=False,map_cutin=False):
     paths=[Path(os.path.abspath(x)) for x in (track1,track2,cue)]
     need(len(set(paths))==3,'Distinct original files')
     plan_bytes=p.read_regular_bytes(plan_path);need(p.sha(plan_bytes)==expected_plan_sha,'Reviewed plan SHA')
     reviewed=json.loads(plan_bytes)
-    artifact_paths=[core_dir/x for x in ['BUILD.json','CORE.bin','WRAP.EXE']+(['TITLE_BOOT.bin','TITLE_MAP_EFF.bin']if stage_title else [])]
+    artifact_paths=[core_dir/x for x in ['BUILD.json','CORE.bin','WRAP.EXE']+(['TITLE_BOOT.bin','TITLE_MAP_EFF.bin']if stage_title else [])+(['TARGET_MAP_EFF.bin']if map_cutin else [])]
     protected=[*paths,Path(plan_path),*artifact_paths]
     before={str(x):stable_record(x) for x in protected}
-    report,pairs=p._prepare_media(*paths,core_dir,expected_build_sha,narration,stage_title)
+    report,pairs=p._prepare_media(*paths,core_dir,expected_build_sha,narration,stage_title,map_cutin)
     need(normalized(report)==reviewed,'Current generated plan differs from reviewed plan')
     verify_sector_pairs(report,pairs)
     need(all(stable_record(x)==before[str(x)]for x in protected),'Inputs changed during preparation')
@@ -114,7 +114,7 @@ def apply(track1,track2,cue,core_dir,plan_path,expected_plan_sha,expected_build_
               'original_track1_sha256':p.TRACK1_SHA,'track1':paths[0].name,
               'track2':paths[1].name,'track2_sha256':p.TRACK2_SHA,'cue':paths[2].name,'cue_sha256':p.CUE_SHA,
               'verification':verified,'originals_unchanged':True,'runtime_verified':False,'chd_generated':False,
-              'narration':narration,'stage_title':stage_title,'changed_sectors':report['changed_sectors']}
+              'narration':narration,'stage_title':stage_title,'map_cutin':map_cutin,'changed_sectors':report['changed_sectors']}
     with exclusive(out/'PLAN.json')as f:f.write(plan_bytes)
     encoded=(json.dumps(manifest,indent=2,sort_keys=True)+'\n').encode()
     with exclusive(out/'MANIFEST.json')as f:f.write(encoded);f.flush();os.fsync(f.fileno())
@@ -126,6 +126,6 @@ if __name__=='__main__':
     for flag in ['track1','track2','cue','core-dir','plan','output']:
         parser.add_argument('--'+flag,type=Path,required=True)
     parser.add_argument('--expected-plan-sha256',required=True);parser.add_argument('--expected-build-sha256',required=True)
-    parser.add_argument('--narration',action='store_true');parser.add_argument('--stage-title',action='store_true')
+    parser.add_argument('--narration',action='store_true');parser.add_argument('--stage-title',action='store_true');parser.add_argument('--map-cutin',action='store_true')
     x=parser.parse_args()
-    print(json.dumps(apply(x.track1,x.track2,x.cue,x.core_dir,x.plan,x.expected_plan_sha256,x.expected_build_sha256,x.output,x.narration,x.stage_title),indent=2))
+    print(json.dumps(apply(x.track1,x.track2,x.cue,x.core_dir,x.plan,x.expected_plan_sha256,x.expected_build_sha256,x.output,x.narration,x.stage_title,x.map_cutin),indent=2))
