@@ -41,11 +41,13 @@
 
 会話ウィンドウ変更と英語タイトル除外は対象外。本人指示により、試用待ちを進行条件にせず承認済み作業を継続する。
 
-## 受付後の切分け用v3
+## 受付後の切分け
 
-[v3診断候補](DIAGNOSTIC_CANDIDATE.md)はv2の変更内容を維持し、専用追加RAMに最初の受付後の拒否理由を残す。タイトル/fade/索引の新変更は含めない。rendererに診断表示を追加せず、ゲームguardを緩めない。診断OFFで5成果物がv2とbyte一致、ONのABI・記録固定・書込み範囲を独立確認した。
+[診断候補](DIAGNOSTIC_CANDIDATE.md)はv2の変更内容を維持し、専用追加RAMに最初の受付後の拒否理由を残す。タイトル/fade/索引の新変更は含めない。rendererに診断表示を追加せず、ゲームguardを緩めない。診断OFFで5成果物がv2とbyte一致、ONのABI・記録固定・書込み範囲を独立確認した。
 
 CHD verify・両track再展開全byte一致・61sector逆復元原SHA一致後、非公開agent-workへ保存し全partと説明/manifestの全byte読戻しを確認。本人のversion82ステートを公式旧形式に照合して取得・解析した。診断COREは全byte一致、最初の拒否はB8のmetadata条件。失敗後の現在RAMと凍結値は区別する。[実記録と設計不足](SKIP_RUNTIME_FINDINGS.md)を参照。読出し器は確認した82/92だけを扱い、未知versionは拒否する。スキップ修正成功は未確認。
+
+追加診断v4は自然捕捉PRE/POSTと最初の拒否瞬間のregistry・bounded CPU metadata表を凍結する。世代・呼出番号・完了公開を検査し、必要なbank3記述子連鎖とpalette参照を読出し器で確認できるようにした。元ゲーム判定・表示処理を変更せず、タイトル/fade/索引も追加しない。媒体verify・再展開全byte一致・逆復元原SHA・非公開Drive全6ファイル読戻し一致まで完了。v4の本人ステートは未取得。
 
 ## 検証の範囲
 

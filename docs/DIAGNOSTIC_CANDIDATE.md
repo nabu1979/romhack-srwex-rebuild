@@ -1,4 +1,4 @@
-# EX 戦闘スキップ拡張診断候補（v4準備中）
+# EX 戦闘スキップ拡張診断候補（v4）
 
 2026-10-25。v2で□による開始は可能だが通常演出になる原因を切り分ける一時候補。修正版・完成版ではない。
 
@@ -12,7 +12,7 @@
 
 ## 本人による最小確認
 
-8 MiB RAM設定で診断CHDを新規起動する。旧ステートから再開しない。正規の戦闘開始確認画面で□を押して戦闘を開始した後、DuckStationのステートセーブを1個共有する。ゲーム内の通常セーブではなく、エミュレーターのステートが必要。
+8 MiB RAM設定で診断CHDを新規起動する。旧ステートから再開しない。正規の戦闘開始確認画面で□を押し、通常の戦闘演出が始まったことを確認してから、DuckStationのステートセーブを1個共有する。押した瞬間ではなく戦闘画面へ切り替わった後でよい。最初の拒否記録は戦闘終了後も保持するが、切替後の早めの保存を推奨する。ゲーム内の通常セーブではなく、エミュレーターのステートが必要。
 
 ステートは非公開の調査入力として扱い、Gitへ保存しない。読出し結果からも必要な診断値だけを記録し、raw RAMやゲームデータを転載しない。
 
@@ -22,8 +22,8 @@ v3の本人ステートで拒否B8を確認した。必要なbank登録と表の
 
 ## 状態
 
-診断ソースcommit `338d43844d58d772474dd030e986aded783dcbd6`。診断OFFでv2の5成果物が完全byte一致、診断ONのABI・最初の拒否固定・専用領域・26 hook非重複を独立確認した。CHD生成・verify・両track再展開全byte一致・61sector差分の逆復元原SHA一致まで確認。非公開Drive agent-workへ4分割と説明・manifestを保存し、全内容を再読込みしてSHA256一致を確認。v3の本人ステートは取得・解析済み（[実記録](SKIP_RUNTIME_FINDINGS.md)）。下記hashは比較用v3。v4はソース実装・独立レビュー段階で、媒体は未生成。
+v4 source commit `c7f8b473d6861e6fba86e780d515e8334780b9bf`。診断OFFでv2の5成果物が完全byte一致。診断ONのABI、26 hook、全region、cold初期化、自然捕捉PRE/POSTとfirst-failure記録を独立確認した。媒体はCHD verify・両track再展開全byte一致・61sector逆復元原SHA一致を確認。本人試用は未実施。非公開Drive agent-workへ4分割・説明・manifestを保存し、全内容を再取得してSHA256一致を確認した。[配布記録](DISTRIBUTION.json)を参照。
 
-`SRWEX_candidate_v3_diagnostic.chd`：347249704 bytes、SHA256 `d9a00fd78ed36d3cf85d089f14b6c1082016f0883582c7fe9f243e10258aa9bc`。
+`SRWEX_candidate_v4_diagnostic.chd`：347250166 bytes、SHA256 `91e3b84bd3a5965f1f917d2d9f32b73e0841aa4c49653adaa9cffa6371a6ee4f`。
 
-[記録形式](../analysis/battle-skip/DIAGNOSTICS.md)、[読出し方法と対応形式](SKIP_DIAGNOSTIC_EXTRACTION.md)。
+[記録形式](../analysis/battle-skip/DIAGNOSTICS.md)、[読出し方法](SKIP_DIAGNOSTIC_EXTRACTION.md)、[v3実記録](SKIP_RUNTIME_FINDINGS.md)。ステート本体・RAM・生metadata表はGitへ保存しない。
