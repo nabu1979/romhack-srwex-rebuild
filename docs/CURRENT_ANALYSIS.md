@@ -16,6 +16,12 @@
 
 会話ウィンドウ変更は本人の明示指示により対象外であり、元EX表示を保持する。現在のタイトル候補は元spriteをそのまま使うため、英語タイトル除外・前後fade短縮は未実装。MAP開始索引再利用は未適用。wrapperのCRCは既に16要素nibble table方式で、原BOOT全body・core全体の照合を維持する。SRW3最新要件との対応は[現行範囲](../requirements/CURRENT_SCOPE.md)に分けて記載する。
 
+追加差分の有限調査は別管理する。
+- [タイトルfade候補](../analysis/presentation/TITLE_FADE_CANDIDATE.md)：明度operandの16→64変更候補。native coefficient更新16→4を確認したが、全title呼出連鎖は未確定のため未統合。英語sprite識別も未確定。
+- [MAP開始索引候補](../analysis/map-start-index/README.md)：EFFECT.BIN索引179～181の原データ対応と限定scopeを確認し、所有権contractを作成。native hook・root失効連携は未実装、初回媒体へは含めない。
+
+これらのnative追加は初回候補の本人確認後に扱う。既存媒体の内容を未検証の追加案と混同しない。
+
 ## 検証の範囲
 
 原BOOTのSHAと各hook preimage、core内コード/状態/5MiB音楽領域の非重複、8MiB bootstrap、合成MIPSの分岐・load delay・ABI・取消・繰返し・正常/故障経路を確認した。rendererと結果確定glueを実際の生成コードで接続したモデルにより、復元frameから元commitが一度だけ実行されることを確認した。原ゲーム処理・GPU・CD/DMA・SPUの一部は明示したstubであり、エミュレーター試験の代わりではない。
