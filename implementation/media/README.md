@@ -12,7 +12,7 @@
 - 任意の限定MAP兵器演出分岐変更（`--map-cutin`）。原本→任意タイトル変更→cut-in recipeの順で再生成し、BUILDのrecipe/最終hashと`TARGET_MAP_EFF.bin`を照合する。`TITLE_MAP_EFF.bin`は従来どおりタイトル変更だけの中間物。MAP_EFFを53826→53859 bytesへ33 bytes拡張するが元27sector（55296 bytes）内に収める。原末尾paddingが全0であることを必須とし、EXディレクトリの当該recordの長さ2endian欄だけ変更、LBAや他recordを保全する。変化sectorは実際の差分から算出し、固定数を仮定しない。
 - root空き566 bytes。原媒体dry planは限定されたディレクトリ・対象ファイル・新領域を確認したもので、全data sectorのparity正常を主張しない。
 
-戦闘スキップは統合先coreが別途レビューされるまで未組込み。MAP兵器cut-inは下記の限定recipeを選択できるが、writerの対応だけで媒体への組込み済みとは扱わない。このwriterの追加だけで実装・実機確認済みとはしない。EXタイトルの静的範囲・未確認事項は`../../analysis/presentation/STAGE_TITLE.md`を参照。
+現在の統合coreには限定判定による戦闘スキップとHP表示を組み込んだ。MAP兵器cut-inは下記の限定recipeを選択できるが、writerの対応だけで媒体への組込み済みとは扱わない。このwriterの追加だけで実装・実機確認済みとはしない。EXタイトルの静的範囲・未確認事項は`../../analysis/presentation/STAGE_TITLE.md`を参照。
 
 ## 新規出力の必須照合
 
@@ -35,4 +35,4 @@
 - 負例9件：既存出力、plan hash不一致、symlink出力/入力/親、原本不一致、sector hash不一致・余分sector、書込み後の改変。
 - 合成end-to-end試験ではplannerと原本identity定数をfixture用にmockする。production CLIにidentity overrideはない。実ゲーム媒体は開かない。
 
-このsource準備では実媒体の生成・CHD化・新ソフト導入を実施していない。
+実媒体の現在地は `../../docs/CURRENT_ANALYSIS.md` を参照。新ソフト導入は行わず、既存の承認済みchdmanを媒体変換に使用する。

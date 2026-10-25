@@ -4,11 +4,13 @@ PS1版『スーパーロボット大戦EX』のゲームシステムを維持し
 
 ## 現在地
 
-**2026-10-25：EX固有の入力・結果確定・HP表示と元metadata捕捉を統合したprivate coreを生成。プロローグ・タイトル・限定MAPカットイン・音楽rawキャッシュのrecipeを準備。改修CHDの実ゲーム動作は未確認。**
+**2026-10-25：EX固有の入力・結果確定・HP表示と元metadata捕捉を統合したprivate coreを生成。プロローグ・タイトル・限定MAPカットイン・音楽rawキャッシュのrecipeを準備。改修CHD生成とchdman verifyまで確認。実ゲーム動作は未確認。**
 
 作業容量を確保し、Driveの4分割入力を取得した。外側ZIP内の原ZIPと、その中のBIN 2本・CUEについて全CRCとSHA256を確認。原版BOOTは `SLPS_025.29`、volume IDは `SLPS_02529`。Track 1はMODE2/2352、Track 2はAUDIOである。
 
-[入力・検証一覧](docs/INPUTS.json)、[原版構造](docs/ORIGINAL_BASELINE.md)。CHD生成、全sector EDC/ECC、エミュレーター実動は未確認。ファイル名だけで識別したものではないが、全地域・改訂版互換性は主張しない。
+[入力・検証一覧](docs/INPUTS.json)、[原版構造](docs/ORIGINAL_BASELINE.md)。改修CHD生成・verify済み、再抽出一致は容量確保待ち。全sector EDC/ECC正常やエミュレーター実動は未確認。ファイル名だけで識別したものではないが、全地域・改訂版互換性は主張しない。
+
+原版の無改変CHDは、両trackの再抽出全byte一致・音声pregap保全・verifyを確認し、本人指定の非公開Driveへ保存した。4分割ZIPをDriveから全内容再読込みし、全partのSHA256一致を確認済み。改修候補とは別物である。
 
 ## 改修方針
 
