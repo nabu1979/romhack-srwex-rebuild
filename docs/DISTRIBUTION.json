@@ -30,11 +30,21 @@
   ],
   "source_commit": "8b40146e8ec458c3bd085fefeaf3a4c78266be5d",
   "all_six_files_full_content_readback_verified": true,
-  "runtime_verified": false,
+  "runtime_verified": true,
   "diagnostics_retained": false,
   "new_title_character_fade_index_included": true,
   "original_audio_and_pregap_preserved": true,
   "previous_candidates_preserved": true,
-  "confirmed_baseline": "v6 user-tested scope only",
-  "private_owner_only": true
+  "confirmed_baseline": "v7 user-tested scope only; v6 retained for comparison",
+  "private_owner_only": true,
+  "runtime_verification_scope": "user-tested range only; not all maps, skills, or individual feature coverage",
+  "runtime_verification_source": {
+    "thread": "1792895020.585919",
+    "message": "1792927186.774089",
+    "report": "正常に動作した。嬉しい"
+  },
+  "release_status": "formally_adopted_content_filename_cleanup_pending",
+  "release_user_message": "1792927259.681739",
+  "actual_chd_name": "SRWEX_candidate_v7.chd",
+  "formal_distribution_rename_completed": false
 }

@@ -1,6 +1,6 @@
 # EXの実装現在地
 
-2026-10-25。v2は本人がMAP兵器カットイン除外を確認。戦闘スキップは通常・移動後・反撃の全てで□開始後に通常演出になる。入力未受付とは扱わず、要求保持・捕捉・prepare安全判定・分岐を調べる。v4実記録でbank登録判定とzero表示metadata不足を特定した（[実記録](SKIP_RUNTIME_FINDINGS.md)）。タイトル・fade・索引の独立変更は次候補用ソースまでで、既配布v2には含まない。
+2026-10-25。現在の基準はv7。本人は「正常に動作した。嬉しい」と報告した（message `1792927186.774089`）。本人の試した範囲で正常確認済み。全MAP・全技能の網羅とはしない。続く本人発言（`1792927259.681739`）に従いv7内容を正式採用する。正式配布名整理は未実施、実ファイル名は現行のまま。v6を比較資料として保全する。以下のv1〜v6の不具合・未確認記述は各版の調査時点を区別した記録である。
 
 ## 初回候補の本人確認
 
@@ -31,7 +31,7 @@
 
 [DuckStation識別調査](DUCKSTATION_IDENTITY.md)に基づき、次回のISO rootとSYSTEM.CNFのみで内部BOOT名を `WRAP.EXE` → `SRWEXMOD.EXE` に分離するplannerを準備。ゲーム処理・wrapper/core bytes・元EX executable・LBAは不変。既配布v1は未更新で、SRW3ステートから再開しない。
 
-## 次候補用に統合した変更（媒体未生成・実動未確認）
+## v7に収録した統合変更（以下は実装時点の確認）
 
 - [タイトル人物描画](../analysis/presentation/TITLE_CHARACTER_CANDIDATE.md)：人物jobを消さず、描画enable C3をdisable C4へ2箇所変更。全13 job、共有palette係数、同期・完了処理を維持。
 - [タイトルfade](../analysis/presentation/TITLE_FADE_CANDIDATE.md)：原caller連鎖を確認し、BOOT 2箇所とMAP 1箇所の明度operandだけ16→64。更新回数16→4、終点・同期は同一。
@@ -89,4 +89,4 @@ v5追加ステートは同じB9拒否を保持し、元MAP一時領域は保存�
 
 ### v7残項目統合
 
-本人v6正常報告を受け、title人物抑止・fade・索引を含む通常版v7を生成。診断OFF、索引との排他維持。34 hook/全領域/最終MAP認証/HP閉包と8テストを確認。CHD verify、両track再展開全byte一致、原版逆復元、音声pregap保全を確認。Drive保存は本人の明示承認後に成功し、全6fileの全内容読戻しSHA256一致・非公開ownerのみを確認。v7実動未確認。
+本人v6正常報告を受け、title人物抑止・fade・索引を含む通常版v7を生成。診断OFF、索引との排他維持。34 hook/全領域/最終MAP認証/HP閉包と8テストを確認。CHD verify、両track再展開全byte一致、原版逆復元、音声pregap保全を確認。Drive保存は本人の明示承認後に成功し、全6fileの全内容読戻しSHA256一致・非公開ownerのみを確認。v7は本人の試した範囲で正常確認済み（`1792927186.774089`）。全MAP・全技能・各機能の網羅は未確認。
