@@ -1,6 +1,6 @@
 # EXの実装現在地
 
-2026-10-25。入力原本不変。private core生成と部品／接続モデル、63sector変更の新規BIN/CUE全読戻し、CHD生成・verify・再抽出全byte一致まで実施。本人確認ではプロローグのナレーション除外とR1早送りが動作。戦闘スキップとMAP兵器カットイン除外は動作しないとの報告があり、機能別に調査中。
+2026-10-25。v2は本人がMAP兵器カットイン除外を確認。戦闘スキップは通常・移動後・反撃の全てで□開始後に通常演出になる。入力未受付とは扱わず、要求保持・捕捉・prepare安全判定・分岐を調べる。原因はまだ特定していない。タイトル・fade・索引の独立変更は次候補用ソースまでで、既配布v2には含まない。
 
 ## 初回候補の本人確認
 
@@ -19,27 +19,27 @@
 - **MAPカットイン（v1不具合）**：分岐表起点を0x36と誤認したため、対象経路を外し、隣接effect4Fの経路も変更していた。v1は対象演出の除外成功として扱わない。次回は原版から再構築し、この誤差分を残さない。
 - **音楽rawキャッシュ**：成功した不変rawデータのみ追加RAMに保持し、ヒット時も元低RAM宛先・SDK/SPU処理へ返す。画像キャッシュは追加しない。
 
-## v2修正候補（実動確認前）
+## v2修正内容と限定実動結果
 
-- **MAP分岐表**：原native handlerと汎用分岐処理を照合し、起点0x32を確認。武器349/354→effect4D、368→4Eのfirst/repeat経路と共通カットイン前段を確認した。元準備を通した後の0xCB17を3 byteだけ変更して完全cleanup 0xCB3Cへ戻す。ファイル追加なし、53826 bytesのまま。原版から作り直し、v1が触った隣接effect4Fは原処理へ戻す。有限分岐/拒否テスト15件は通過、実動は未確認。
+- **MAP分岐表**：原native handlerと汎用分岐処理を照合し、起点0x32を確認。武器349/354→effect4D、368→4Eのfirst/repeat経路と共通カットイン前段を確認した。元準備を通した後の0xCB17を3 byteだけ変更して完全cleanup 0xCB3Cへ戻す。ファイル追加なし、53826 bytesのまま。原版から作り直し、v1が触った隣接effect4Fは原処理へ戻す。有限分岐/拒否テスト15件は通過。本人がMAP兵器カットイン除外を確認した。
 - **HP捕捉の基点**：v1はMAP_EFF全体を固定0x801C0000で検査していたが、この場所は音楽の元読み込み先でもあり、実行中MAPの常駐先として証明できていなかった。0x801D0000へ単純置換しない。自然な81/1D/00呼出のVM operandから二つの既知相対offsetで候補を求め、低RAM範囲・alignment・完全CRC・重要命令の一致が成立した基点だけ保存する修正を実装。実行形式がrawと一致しなければ通常処理へ戻す。表示側の元root呼出と子task範囲判定も同じ認証基点に従う。
 - **捕捉状態の寿命**：元81/1Dは保存00と復元01を共用する。v1はsubdirection判定より先に捕捉状態を消していた。元MAP開始処理の復元01でも捕捉が失効し得るため、00以外は状態を壊さず原処理へ通す。新たな保存00・MAPファイル再読込みでは失効させる。
-- 生成MIPSの捕捉59件・非保存呼出6件・loader ABI7件、完全CRC/範囲/破損/失効、表示queueの3基点配置を有限検証。次版core 65536Bとwrapper 38912Bを私的生成し、61sector変更の読取専用媒体planを作成した。v2 CHDを生成し、verify・再展開全byte一致・61sector逆復元原SHA一致を確認した。非公開Drive agent-workへ4分割を保存し、全partと説明/manifestの全byte読戻し一致を確認。実動は未確認。
+- 生成MIPSの捕捉59件・非保存呼出6件・loader ABI7件、完全CRC/範囲/破損/失効、表示queueの3基点配置を有限検証。次版core 65536Bとwrapper 38912Bを私的生成し、61sector変更の読取専用媒体planを作成した。v2 CHDを生成し、verify・再展開全byte一致・61sector逆復元原SHA一致を確認した。非公開Drive agent-workへ4分割を保存し、全partと説明/manifestの全byte読戻し一致を確認。戦闘スキップは本人試用で未成立。
 - この変更は特殊技能の適用範囲拡大ではない。元計算・共有後処理・結果確定の境界は維持する。新規タイトル演出・fade・索引再利用の追加は、既存機能の修正より優先しない。
 
 ## 次回用の識別修正
 
 [DuckStation識別調査](DUCKSTATION_IDENTITY.md)に基づき、次回のISO rootとSYSTEM.CNFのみで内部BOOT名を `WRAP.EXE` → `SRWEXMOD.EXE` に分離するplannerを準備。ゲーム処理・wrapper/core bytes・元EX executable・LBAは不変。既配布v1は未更新で、SRW3ステートから再開しない。
 
-## 未適用・対象外
+## 次候補用に統合した変更（媒体未生成・実動未確認）
 
-会話ウィンドウ変更は本人の明示指示により対象外であり、元EX表示を保持する。EXに英語タイトルはないとの本人確認により、英語除外は対象から削除した。現在のタイトル候補は元spriteを使い、タイトル時のキャラクターカットイン除外と前後fade短縮は未実装。MAP開始索引再利用は未適用。wrapperのCRCは既に16要素nibble table方式で、原BOOT全body・core全体の照合を維持する。SRW3最新要件との対応は[現行範囲](../requirements/CURRENT_SCOPE.md)に分けて記載する。
+- [タイトル人物描画](../analysis/presentation/TITLE_CHARACTER_CANDIDATE.md)：人物jobを消さず、描画enable C3をdisable C4へ2箇所変更。全13 job、共有palette係数、同期・完了処理を維持。
+- [タイトルfade](../analysis/presentation/TITLE_FADE_CANDIDATE.md)：原caller連鎖を確認し、BOOT 2箇所とMAP 1箇所の明度operandだけ16→64。更新回数16→4、終点・同期は同一。
+- [MAP開始索引](../analysis/map-start-index/README.md)：EFFECT.BINの不変索引24Bだけ保持。限定scope・generation・identityが一致する時にヘッダ2048Bの読込み3回を省く。画像payload・復号・描画は原処理のまま。rootでactive/valid失効。
+- `implementation/presentation_bundle.py` は各recipeを原版入力から独立評価し、差分の衝突・preimage不一致を拒否する。全34 hook、12 code領域、root失効・cold init・plannerの合成を独立レビュー。原版から61sector変更の読取専用planまで確認。
+- `--title-character --title-fade --map-index` は明示option。旧optionでv2の生成5成果物がbyte一致することを確認。新候補の実動は未確認で、戦闘スキップ不具合の解決を意味しない。
 
-追加差分の有限調査は別管理する。
-- [タイトルfade候補](../analysis/presentation/TITLE_FADE_CANDIDATE.md)：明度operandの16→64変更候補。native coefficient更新16→4を確認したが、全title呼出連鎖は未確定のため未統合。英語除外は対象ではない。
-- [MAP開始索引候補](../analysis/map-start-index/README.md)：EFFECT.BIN索引179～181の原データ対応と限定scopeを確認し、所有権contractを作成。native hook・root失効連携は未実装、初回媒体へは含めない。
-
-索引・fadeのnative追加は初回候補の本人確認後に扱う。別途明示依頼されたタイトル時キャラクターカットインは次回候補用に原処理を確認する。既存媒体の内容を未検証の追加案と混同しない。
+会話ウィンドウ変更と英語タイトル除外は対象外。本人指示により、試用待ちを進行条件にせず承認済み作業を継続する。
 
 ## 検証の範囲
 

@@ -7,7 +7,7 @@ Step(a0=receipt):0wait,1restored,2prelease reject,3fault. Step owns phase3/4.
 from control_component import Assembler,need,OPERAND,DEPTH,PREFIX,MAX_DEPTH,ADMISSION
 COMMIT=0x8008EC18;COMMIT_OPERAND=0x80011F05;NESTED_RETURN=0x80011EA0
 
-def emit(base,receipt,step,control_state):
+def emit(base,receipt,step,control_state,index_state=None):
  for p in (base,receipt,step,control_state):need(p%4==0 and 0x80200000<=p<0x80800000,'explicit expanded RAM binding')
  a=Assembler(base)
  def ld(r,o,b):a.lw(r,o,b);a.nop()
@@ -65,8 +65,11 @@ def emit(base,receipt,step,control_state):
  a.add('sp','sp',88);a.jr('ra');a.nop()
  # Original root entry adapter: cancel input, discard inactive prepared/
  # consumed receipt, quarantine active lease without restoring foreign data.
+ if index_state is not None:need(index_state==0x8021E000,'Explicit EX index ownership')
  a.label('root');a.add('sp','sp',-16)
  for i,r in enumerate(['t0','t1','t2']):a.sw(r,4*i,'sp')
+ if index_state is not None:
+  a.li('t0',index_state);a.sw('zero',0,'t0');a.sw('zero',8,'t0')
  a.li('t0',control_state);a.sw('zero',0,'t0');a.sw('zero',4,'t0');a.sw('zero',ADMISSION,'t0')
  a.li('t0',receipt);ld('t1',0,'t0');eq('t1','zero','root_restore')
  a.li('t2',1);eq('t1','t2','root_clear');a.li('t2',5);eq('t1','t2','root_clear')

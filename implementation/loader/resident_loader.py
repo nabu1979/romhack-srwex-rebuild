@@ -75,7 +75,7 @@ def exe(body,base,entry,stack=0x801fff00):
     return bytes(h)+body
 
 def make_contract(target, expected_sha, aux, patches, aux_base, reserved_end, init_entry=None):
-    need(expected_sha in {'9cdc5cd2a63540d62a8f9c2edaa837eea6e06fb30580777a989f393f1e106f7b','621ccd8470635652d5fa355788aea17642ba85635c1129583011d0720edbb04b'} and sha(target)==expected_sha,'Exact EX original or reviewed title-only BOOT')
+    need(expected_sha in {'9cdc5cd2a63540d62a8f9c2edaa837eea6e06fb30580777a989f393f1e106f7b','621ccd8470635652d5fa355788aea17642ba85635c1129583011d0720edbb04b','001ca6cada1fab0c6ee813a3f6aeda5f0221568060e42bf4faf46548bfc5ca01'} and sha(target)==expected_sha,'Exact EX original or reviewed title/fade BOOT')
     need(target[:8]==b'PS-X EXE','PS-X EXE header')
     entry,gp,load,size=struct.unpack_from('<IIII',target,0x10)
     need((entry,load,size)==(0x8004d518,0x80010000,0x124000),'Exact original load geometry')

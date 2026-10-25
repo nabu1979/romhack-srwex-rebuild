@@ -1,7 +1,8 @@
 # EX MAP-start EFFECT index reuse — isolated ownership candidate
 
-This is **not implemented native MIPS and is not integrated**. `contract.py` models
-an optional adapter's ownership rules; `test_contract.py` tests synthetic inputs.
+A **native MIPS candidate is implemented but not integrated** in this component
+task. `native_cache.py` and `test_native.py` are the current candidate. `contract.py`
+and `test_contract.py` retain the earlier isolated ownership model.
 It does not load game assets, patch BOOT or build media. Existing EX prototype
 and all SRW3 files remain unchanged.
 
@@ -37,10 +38,11 @@ branches differ, so SRW3's80010C77 scope-end must not be copied.
   an originalFFFFFFFF pointer. It never changes the global original pointer table.
 - Any different ownership/file identity invalidates; unsupported requests retain
   their original pointer. No payload or decoder/GPU behavior is bypassed.
-- The model's8021E100 is a synthetic reservation example, **not a parent-approved
-  allocation**. A native component must receive explicit nonoverlapping storage.
+- The parent-approved native reservation is code8020E000..80210000,
+  state8021E000..8021E100 and pairs8021E100..8021E118. Parent owns layout/build
+  integration and the existing root-reset adapter.
 
-## Native adaptation still required
+## Independently verified native seams
 
 Independently located EX seams:
 
@@ -63,11 +65,55 @@ including original failure. Both adapters need load-delay/register/stack tests.
 VM fetch observer must preserve opcode and exactly one original increment.
 The existing root-reset adapter must call index invalidation as well as its
 current logic; no root-reset hook replacement or omission is authorized by this
-model. Native code allocation, exact preimage verification and composed emitted
-instruction tests remain outstanding. No native integration readiness is claimed.
+model. Native allocation, original preimages and composed emitted instruction tests are
+now checked locally as described below. Root-adapter and whole-build integration
+remain parent-owned and are not claimed by this component alone.
 
 ```sh
 python -B analysis/map-start-index/test_contract.py
 ```
 
 Result:52 synthetic checks pass. This does not execute a game, CD DMA or emulator.
+
+## Native candidate and bounded verification
+
+`emit(base=8020E000, state=8021E000, pairs=8021E100)` returns code, entries and
+exact original/new patch words. Code is2912B. State ACT+0, GEN+4, VALID+8,
+DEPTH+12, fifteen prefix words+16..75 and original script-table pointer+80.
+The root adapter **must clear ACT and VALID on every root reset**, preserving GEN;
+there is no competing root-reset patch here. Only cold initialization resets GEN.
+START increments GEN, refusing wrap; END clears ACT/VALID. Main VM table pointer
+800105F8 must equal independently read800105FC. The native code does not invent
+an unobserved current-root global: exact START observation, full bounded prefix,
+matching table pointer and mandatory root-reset invalidation together scope reuse.
+
+Only original synchronous header result0, file17/index189, exact format/shift,
+original missing index pointer, staging address, EX directory BCD origin47:18:50
+(LBA212750), file length and all six known index words may publish24B. Hits also
+require exact issuing subcommand operands80010BDF/80010BEB/80010BF7 and the same
+full prefix. Mode flags other than exact17 retain original behavior. Neither the
+global index pointer nor payload/decoded bytes are replaced or retained. Original
+branch and SLLV delay instruction are replayed on both header success and failure.
+
+Potential saving per observed successful scope is **three2048B header reads
+(6144B) and their three setup/seek/sync sequences**. The initial189 read and all
+three effect payload reads/consumers remain original. This is not measured time
+saved; an unobserved START or rejected ownership guard simply leaves original I/O.
+
+`test_native.py` uses private SHA-authenticated EX BOOT continuations plus synthetic
+metadata. Eighteen differential cases compare original lowRAM index consumption
+with the owned highRAM index through actual sync/async payload-dispatch instructions,
+covering indices179..181 at depths0,2,15. Other tests cover all incoming registers,
+stack, load delays, original branch/delay semantics, missing/failed publication,
+identity/prefix changes, generation wrap, end/root invalidation, unsupported modes
+and nonmissing original pointers. The reused self-authored small MIPS model adds
+SLLV for the original loader's delay instruction. No game/emulator/CD DMA runs.
+
+```sh
+python -B analysis/map-start-index/test_contract.py
+python -B analysis/map-start-index/test_native.py
+```
+
+Parent integration must verify every patch preimage, add cold initialization,
+compose the root invalidation stores with existing behavior, and independently
+check all reservations. This component task changes no media or other subsystem.

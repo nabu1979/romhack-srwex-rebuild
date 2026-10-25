@@ -16,7 +16,7 @@ display=module('ex_display_bundle',ROOT/'analysis/result-display/native_display.
 verifier=module('ex_hook_verifier',ROOT/'tools/verify_runtime_hooks.py')
 import runtime_init
 
-def emit(boot,target_map_effect):
+def emit(boot,target_map_effect,map_index=False):
     validate();proof=verifier.verify_blob(boot)
     # The caller must derive this exact effect bank from the hash-gated original
     # plus reviewed presentation recipes; this helper never reads a user path.
@@ -26,8 +26,8 @@ def emit(boot,target_map_effect):
     state=DATA['battle_receipt'][0];receipt=DATA['display_receipt'][0]
     ib,_,il=inputs.emit(CODE['battle_input'][0],state,receipt=receipt)
     cb,_,cl=control.emit(CODE['battle_control'][0],state,receipt=receipt,prepare=shown['entries']['prepare'])
-    lb,_,ll=lifecycle.emit(CODE['battle_commit'][0],receipt,shown['entries']['step'],state)
-    init,_,init_labels=runtime_init.emit()
+    lb,_,ll=lifecycle.emit(CODE['battle_commit'][0],receipt,shown['entries']['step'],state,index_state=DATA['index_state'][0] if map_index else None)
+    init,_,init_labels=runtime_init.emit(map_index=map_index)
     parts=[('battle_input',fit('battle_input',ib),ib),('battle_control',fit('battle_control',cb),cb),('battle_commit',fit('battle_commit',lb),lb),('result_display',fit('result_display',shown['code']),shown['code']),('metadata_capture',fit('metadata_capture',captured['code']),captured['code']),('init_lifecycle',fit('init_lifecycle',init),init)]
     def jump(address,link=False):
         if address%4 or not 0x80200000<=address<0x80210000:raise ValueError('Resident jump target')
@@ -45,5 +45,15 @@ def emit(boot,target_map_effect):
     }
     patches=[(address,before,replacements[role]) for role,address,before in verifier.HOOKS]
     if len(patches)!=len(replacements):raise ValueError('Every hook role accounted')
-    summary={'hook_authentication':proof,'component_bytes':{n:len(b)for n,_,b in parts},'map_effect_sha256':hashlib.sha256(target_map_effect).hexdigest(),'map_effect_runtime_crc32':spec['bank_crc32'],'runtime_bank_base_from_natural_operand':True,'runtime_bank_base_state_offset':36,'runtime_exact_raw_representation_required':True,'runtime_verified':False,'remaining_runtime_limits':['original game execution pending','same-script glyph transitions across maps unverified','unknown special recipients use original animation'],'init_entry':init_labels['init'],'entries':{'input':il,'control':cl,'lifecycle':ll,'capture':captured['entries'],'display':shown['entries']}}
+    index_proof=None
+    if map_index:
+        sys.path.insert(0,str(ROOT/'analysis/map-start-index'))
+        index=module('ex_index_bundle',ROOT/'analysis/map-start-index/native_cache.py')
+        import struct
+        for pc,w in index.PREIMAGES.items():
+            if struct.unpack_from('<I',boot,pc-0x8000f800)[0]!=w:raise ValueError('EX index hook preimage')
+        candidate=index.emit();parts.append(('map_index',fit('map_index',candidate['code']),candidate['code']));patches.extend(candidate['patches'])
+        index_proof={k:v for k,v in candidate.items() if k!='code'}
+        index_proof.update(root_invalidation_composed=True,cold_initialization_composed=True)
+    summary={'map_index':index_proof,'hook_authentication':proof,'component_bytes':{n:len(b)for n,_,b in parts},'map_effect_sha256':hashlib.sha256(target_map_effect).hexdigest(),'map_effect_runtime_crc32':spec['bank_crc32'],'runtime_bank_base_from_natural_operand':True,'runtime_bank_base_state_offset':36,'runtime_exact_raw_representation_required':True,'runtime_verified':False,'remaining_runtime_limits':['original game execution pending','same-script glyph transitions across maps unverified','unknown special recipients use original animation'],'init_entry':init_labels['init'],'entries':{'input':il,'control':cl,'lifecycle':ll,'capture':captured['entries'],'display':shown['entries']}}
     return parts,patches,summary

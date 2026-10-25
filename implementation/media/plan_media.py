@@ -93,13 +93,12 @@ def read_regular_bytes(path):
  with regular(path)as f:
   before=fingerprint(f);data=f.read();need(fingerprint(f)==before,"Input changed while reading");return data
 
-def _prepare_media(track1,track2,cue,core_dir,expected_build_sha,narration=False,stage_title=False,map_cutin=False):
+def _prepare_media(track1,track2,cue,core_dir,expected_build_sha,narration=False,stage_title=False,map_cutin=False,title_character=False,title_fade=False):
  report_bytes=read_regular_bytes(core_dir/'BUILD.json');need(sha(report_bytes)==expected_build_sha,'Reviewed BUILD hash')
  build=json.loads(report_bytes);core=read_regular_bytes(core_dir/'CORE.bin');wrapper=read_regular_bytes(core_dir/'WRAP.EXE')
  need(build['boot_sha256']==BOOT_SHA and build['whole_core_layout_reviewed']is True,'Reviewed EX core')
  need(len(core)==65536 and sha(core)==build['core_sha256']and len(wrapper)==38912 and sha(wrapper)==build['wrapper_sha256'],'Reviewed artifacts')
- expected_target='621ccd8470635652d5fa355788aea17642ba85635c1129583011d0720edbb04b' if stage_title else BOOT_SHA
- need(build['loader_contract']['target_sha256']==expected_target,'Wrapper reviewed BOOT contract')
+ expected_target=BOOT_SHA
  need(b'cdrom:\\SLPS_025.29;1\0'in wrapper and b'cdrom:\\SKIP.BIN;1\0'in wrapper,'Wrapper filenames')
  extents={MEDIA_BOOT_NAME:(FREE_BEGIN,len(wrapper)),'SKIP.BIN':(FREE_BEGIN+19,len(core))};end=FREE_BEGIN+19+32;need(end<=FREE_END,'Data tail capacity')
  with regular(track1)as f,regular(track2)as a,regular(cue)as c:
@@ -116,27 +115,26 @@ def _prepare_media(track1,track2,cue,core_dir,expected_build_sha,narration=False
    start,size=extents[name]
    for i in range((size+DATA-1)//DATA):payloads[start+i]=blob[i*DATA:(i+1)*DATA].ljust(DATA,b'\0')
   title_scope=None;cutin_scope=None;map_target=None;map_size_changed=False
-  if stage_title or map_cutin:
-   original_eff=readfile(f,entries['EX/MAP_EFF.BIN']);new_eff=original_eff
-   if stage_title:
-    p=Path(__file__).resolve().parents[2]/'analysis/presentation/stage_title_plan.py';spec=importlib.util.spec_from_file_location('ex_title_plan',p);t=importlib.util.module_from_spec(spec);spec.loader.exec_module(t)
-    new_boot,new_eff,title_scope=t.transformed_copy(boot,original_eff)
-    need(sha(new_boot)==expected_target and read_regular_bytes(core_dir/'TITLE_BOOT.bin')==new_boot and read_regular_bytes(core_dir/'TITLE_MAP_EFF.bin')==new_eff,'Exact reviewed title transformations')
-    for lba,payload in file_sector_payloads(f,entries['SLPS_025.29'],boot,new_boot).items():
-     need(lba not in payloads,'No BOOT media patch collision');payloads[lba]=payload
-   if map_cutin:
-    p=Path(__file__).resolve().parents[2]/'analysis/presentation/map_cutin_plan.py';spec=importlib.util.spec_from_file_location('ex_map_cutin_plan',p);t=importlib.util.module_from_spec(spec);spec.loader.exec_module(t)
-    new_eff,cutin_scope=t.transformed_copy(boot,new_eff)
-    need(read_regular_bytes(core_dir/'TARGET_MAP_EFF.bin')==new_eff,'Exact reviewed final MAP transformation')
-    need(build.get('target_map_effect_sha256')==sha(new_eff) and build.get('map_cutin')==cutin_scope,'Reviewed BUILD final MAP contract')
-    map_size_changed=len(original_eff)!=len(new_eff)
-    if map_size_changed:
-     row=entries['EX'];old_dir=readfile(f,row);new_dir=directory_size_edit(old_dir,b'MAP_EFF.BIN;1',entries['EX/MAP_EFF.BIN']['lba'],len(original_eff),len(new_eff))
-     for lba,payload in file_sector_payloads(f,row,old_dir,new_dir).items():
-      need(lba not in payloads,'No EX directory patch collision');payloads[lba]=payload
+  if stage_title or map_cutin or title_character or title_fade:
+   original_eff=readfile(f,entries['EX/MAP_EFF.BIN'])
+   p=Path(__file__).resolve().parents[1]/'presentation_bundle.py';spec=importlib.util.spec_from_file_location('ex_media_presentation_bundle',p);t=importlib.util.module_from_spec(spec);spec.loader.exec_module(t)
+   new_boot,new_eff,presentation_scope=t.prepare(boot,original_eff,stage_title=stage_title,map_cutin=map_cutin,title_character=title_character,title_fade=title_fade)
+   expected_target=sha(new_boot);title_scope=presentation_scope.get('stage_title');cutin_scope=presentation_scope.get('map_cutin')
+   need(build.get('presentation')==presentation_scope,'Reviewed presentation composition')
+   need(build['loader_contract']['target_sha256']==expected_target,'Wrapper reviewed BOOT contract')
+   need(read_regular_bytes(core_dir/'TITLE_BOOT.bin')==new_boot and read_regular_bytes(core_dir/'TARGET_MAP_EFF.bin')==new_eff,'Exact reviewed final presentation artifacts')
+   need(build.get('target_map_effect_sha256')==sha(new_eff),'Reviewed final MAP contract')
+   for lba,payload in file_sector_payloads(f,entries['SLPS_025.29'],boot,new_boot).items():
+    need(lba not in payloads,'No BOOT media patch collision');payloads[lba]=payload
+   map_size_changed=len(original_eff)!=len(new_eff)
+   if map_size_changed:
+    row=entries['EX'];old_dir=readfile(f,row);new_dir=directory_size_edit(old_dir,b'MAP_EFF.BIN;1',entries['EX/MAP_EFF.BIN']['lba'],len(original_eff),len(new_eff))
+    for lba,payload in file_sector_payloads(f,row,old_dir,new_dir).items():
+     need(lba not in payloads,'No EX directory patch collision');payloads[lba]=payload
    for lba,payload in file_sector_payloads(f,entries['EX/MAP_EFF.BIN'],original_eff,new_eff).items():
     need(lba not in payloads,'No MAP patch collision');payloads[lba]=payload
    map_target={'sha256':sha(new_eff),'size':len(new_eff),'lba':entries['EX/MAP_EFF.BIN']['lba'],'same_sector_allocation':True}
+  need(build['loader_contract']['target_sha256']==expected_target,'Final wrapper BOOT contract')
   scenario_scope=None
   if narration:
    p=Path(__file__).resolve().parents[2]/'analysis/presentation/prologue_plan.py';spec=importlib.util.spec_from_file_location('ex_prologue_plan',p);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
@@ -152,12 +150,12 @@ def _prepare_media(track1,track2,cue,core_dir,expected_build_sha,narration=False
    else:s.validate_sector(old,lba)
    new[24:2072]=payload;new=s.regenerated(new);need(new!=old,'Nonempty change');need(s.validate_sector(new,lba)==payload,'New sector validation');changed.append({'lba':lba,'before_sha256':sha(old),'after_sha256':sha(new)});sector_pairs[lba]=(old,bytes(new))
   need(FREE_END not in payloads,'Preserve final parity exception');need([fingerprint(x)for x in(f,a,c)]==before,'Original inputs unchanged')
-  report={'schema':'ex-media-dry-plan-v1','boot_filename':MEDIA_BOOT_NAME,'duckstation_id':MEDIA_BOOT_NAME.replace('.',''),'executed':False,'media_written':False,'original_track1_sha256':TRACK1_SHA,'original_track2_sha256':TRACK2_SHA,'original_cue_sha256':CUE_SHA,'build_sha256':expected_build_sha,'new_extents':extents,'allocation_end_exclusive':end,'new_sector_count':51,'root_bytes_used':used,'root_bytes_spare':2048-used,'changed_sectors':changed,'preserved_last_data_sector_sha256':last,'track1_sectors':DATA_SECTORS,'track2_sectors':13650,'volume_sectors':VOLUME,'audio_index01_lba':AUDIO_START,'original_boot_unchanged':not stage_title,'target_boot_sha256':expected_target,'title_scope':title_scope,'original_files_unchanged_except':['SYSTEM.CNF']+(['EX/E_SCE.BIN']if narration else [])+(['SLPS_025.29']if stage_title else [])+(['EX/MAP_EFF.BIN']if stage_title or map_cutin else [])+(['EX directory MAP_EFF.BIN size']if map_size_changed else []),'scenario_redirect_scope':scenario_scope,'originals_unchanged':True,'runtime_verified':False,'chd_generated':False}
+  report={'schema':'ex-media-dry-plan-v1','boot_filename':MEDIA_BOOT_NAME,'duckstation_id':MEDIA_BOOT_NAME.replace('.',''),'executed':False,'media_written':False,'original_track1_sha256':TRACK1_SHA,'original_track2_sha256':TRACK2_SHA,'original_cue_sha256':CUE_SHA,'build_sha256':expected_build_sha,'new_extents':extents,'allocation_end_exclusive':end,'new_sector_count':51,'root_bytes_used':used,'root_bytes_spare':2048-used,'changed_sectors':changed,'preserved_last_data_sector_sha256':last,'track1_sectors':DATA_SECTORS,'track2_sectors':13650,'volume_sectors':VOLUME,'audio_index01_lba':AUDIO_START,'original_boot_unchanged':not stage_title,'target_boot_sha256':expected_target,'title_character':title_character,'title_fade':title_fade,'title_scope':title_scope,'original_files_unchanged_except':['SYSTEM.CNF']+(['EX/E_SCE.BIN']if narration else [])+(['SLPS_025.29']if stage_title else [])+(['EX/MAP_EFF.BIN']if stage_title or map_cutin else [])+(['EX directory MAP_EFF.BIN size']if map_size_changed else []),'scenario_redirect_scope':scenario_scope,'originals_unchanged':True,'runtime_verified':False,'chd_generated':False}
   if map_cutin:report.update(map_cutin_scope=cutin_scope,target_map=map_target)
   return report,sector_pairs
 
-def plan(track1,track2,cue,core_dir,expected_build_sha,narration=False,stage_title=False,map_cutin=False):
- return _prepare_media(track1,track2,cue,core_dir,expected_build_sha,narration,stage_title,map_cutin)[0]
+def plan(track1,track2,cue,core_dir,expected_build_sha,narration=False,stage_title=False,map_cutin=False,title_character=False,title_fade=False):
+ return _prepare_media(track1,track2,cue,core_dir,expected_build_sha,narration,stage_title,map_cutin,title_character,title_fade)[0]
 
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--track1',type=Path,required=True);p.add_argument('--track2',type=Path,required=True);p.add_argument('--cue',type=Path,required=True);p.add_argument('--core-dir',type=Path,required=True);p.add_argument('--expected-build-sha256',required=True);p.add_argument('--narration',action='store_true');p.add_argument('--stage-title',action='store_true');p.add_argument('--map-cutin',action='store_true');x=p.parse_args();print(json.dumps(plan(x.track1,x.track2,x.cue,x.core_dir,x.expected_build_sha256,x.narration,x.stage_title,x.map_cutin),indent=2))
+ p=argparse.ArgumentParser();p.add_argument('--track1',type=Path,required=True);p.add_argument('--track2',type=Path,required=True);p.add_argument('--cue',type=Path,required=True);p.add_argument('--core-dir',type=Path,required=True);p.add_argument('--expected-build-sha256',required=True);p.add_argument('--narration',action='store_true');p.add_argument('--stage-title',action='store_true');p.add_argument('--map-cutin',action='store_true');p.add_argument('--title-character',action='store_true');p.add_argument('--title-fade',action='store_true');x=p.parse_args();print(json.dumps(plan(x.track1,x.track2,x.cue,x.core_dir,x.expected_build_sha256,x.narration,x.stage_title,x.map_cutin,x.title_character,x.title_fade),indent=2))

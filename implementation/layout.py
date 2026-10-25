@@ -12,7 +12,8 @@ CODE = {
     'music_pool': (0x80208000, 0x8020C000),
     'music_bridge': (0x8020C000, 0x8020D000),
     'music_observer': (0x8020D000, 0x8020D100),
-    'music_init': (0x8020D100, 0x80210000),
+    'music_init': (0x8020D100, 0x8020E000),
+    'map_index': (0x8020E000, 0x80210000),
 }
 DATA = {
     'music_metadata': (0x80210000, 0x80210C20),
@@ -23,6 +24,8 @@ DATA = {
     'display_state': (0x80217000, 0x80218300),
     'capture_state': (0x80219000, 0x80219100),
     'capture_payload': (0x80219100, 0x80219500),
+    'index_state': (0x8021E000, 0x8021E100),
+    'index_pairs': (0x8021E100, 0x8021E118),
     'music_raw_payload': (0x80300000, 0x80800000),
 }
 def validate():
