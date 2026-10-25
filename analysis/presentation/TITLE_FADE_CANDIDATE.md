@@ -1,7 +1,6 @@
 # EX title fade: unintegrated source candidate
 
-This is a bounded feasibility result, not part of the generated media. English
-subtitle suppression remains unproven. Conversation-window changes are excluded.
+This is a bounded feasibility result, not part of the generated media. EX has no English title according to the user; English removal is not a task. Conversation-window changes are excluded.
 
 ## Proven native operation
 
@@ -40,7 +39,7 @@ fade implementation or silently added to a build.
 
 The title child contains 13 spawned jobs. Some handlers independently identify
 stage-number tens/units, but this does not identify which remaining constant
-sprites are English lettering rather than Japanese/title decoration. Suppressing
+sprites belong to the title-character cut-in rather than Japanese/title decoration. Suppressing
 children from visual guesses or SRW3 offsets is not justified. The child E0
 sequence `197E..19DF` performs palette copying, not the generic brightness-ramp
 operation above; its delays are left intact.

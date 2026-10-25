@@ -53,11 +53,12 @@ background paths, a different child animation and final delay2→180. The desire
 180 is a selected update count, **not** equal measured wall time or proven
 identical visible duration. Earlier fade/character animation is unmodified.
 
-SRW3's English-hide offsets and animation jobs do not match EX. This candidate
-therefore **does not hide EX subtitle/English graphics** and does not claim to
-match that part of SRW3. Determining safe EX-specific hiding would require
-identifying the relevant native sprite jobs; no image decoding/normalization or
-broad graphics hooks were introduced.
+The user confirmed that EX has no English title. English removal is not a
+requirement or pending investigation. The newly requested title-character
+cut-in removal is distinct from MAP-weapon cut-ins and is not in this v1
+candidate. Japanese stage-number/title and the original completion handshake
+must remain. Existing legacy `english_subtitle_hidden: false` build metadata
+is not evidence of an English feature or an outstanding task.
 
 ## Bounded checks and integration
 

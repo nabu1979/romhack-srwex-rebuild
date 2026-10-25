@@ -29,6 +29,6 @@ The extra updates require: R1 held, neither START nor circle pressed/held,16 act
 
 ## Stage-title differences / next boundary
 
-EX BOOT has the analogous stage-boundary script around `80010C8D` (`81/12` with selector98), followed by map draw flag and title sequence. A second selector97 precedes it. Only the tail from `80010CA2` matched an unchanged16-byte SRW3 fragment; this does not establish title timing or mode semantics. EX MAP_EFF is53,826 bytes vs SRW3 53,889; the SRW3 hold/English-hide offsets do not have matching adjacent24-byte windows in EX. Do not transplant these bytes.
+EX BOOT has the analogous stage-boundary script around `80010C8D` (`81/12` with selector98), followed by map draw flag and title sequence. A second selector97 precedes it. Only the tail from `80010CA2` matched an unchanged16-byte SRW3 fragment; this does not establish title timing or mode semantics. EX MAP_EFF is53,826 bytes vs SRW3 53,889; the SRW3 title offsets do not have matching adjacent24-byte windows in EX. Do not transplant these bytes. The user confirmed EX has no English title; English removal is not a task.
 
-Next bounded step: connect EX81 subhandler table/title job root to its own MAP_EFF offsets and stage-route selectors, then decide applicable display/hold changes. No sprite decoding or asset normalization is needed for that control-flow analysis.
+Next bounded step: independently identify title-character cut-in ownership within the EX title flow, preserving Japanese title/number and completion. This is separate from MAP-weapon presentation. No sprite decoding or asset normalization is needed for that control-flow analysis.

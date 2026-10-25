@@ -18,13 +18,13 @@
 
 ## 未適用・対象外
 
-会話ウィンドウ変更は本人の明示指示により対象外であり、元EX表示を保持する。現在のタイトル候補は元spriteをそのまま使うため、英語タイトル除外・前後fade短縮は未実装。MAP開始索引再利用は未適用。wrapperのCRCは既に16要素nibble table方式で、原BOOT全body・core全体の照合を維持する。SRW3最新要件との対応は[現行範囲](../requirements/CURRENT_SCOPE.md)に分けて記載する。
+会話ウィンドウ変更は本人の明示指示により対象外であり、元EX表示を保持する。EXに英語タイトルはないとの本人確認により、英語除外は対象から削除した。現在のタイトル候補は元spriteを使い、タイトル時のキャラクターカットイン除外と前後fade短縮は未実装。MAP開始索引再利用は未適用。wrapperのCRCは既に16要素nibble table方式で、原BOOT全body・core全体の照合を維持する。SRW3最新要件との対応は[現行範囲](../requirements/CURRENT_SCOPE.md)に分けて記載する。
 
 追加差分の有限調査は別管理する。
-- [タイトルfade候補](../analysis/presentation/TITLE_FADE_CANDIDATE.md)：明度operandの16→64変更候補。native coefficient更新16→4を確認したが、全title呼出連鎖は未確定のため未統合。英語sprite識別も未確定。
+- [タイトルfade候補](../analysis/presentation/TITLE_FADE_CANDIDATE.md)：明度operandの16→64変更候補。native coefficient更新16→4を確認したが、全title呼出連鎖は未確定のため未統合。英語除外は対象ではない。
 - [MAP開始索引候補](../analysis/map-start-index/README.md)：EFFECT.BIN索引179～181の原データ対応と限定scopeを確認し、所有権contractを作成。native hook・root失効連携は未実装、初回媒体へは含めない。
 
-これらのnative追加は初回候補の本人確認後に扱う。既存媒体の内容を未検証の追加案と混同しない。
+索引・fadeのnative追加は初回候補の本人確認後に扱う。別途明示依頼されたタイトル時キャラクターカットインは次回候補用に原処理を確認する。既存媒体の内容を未検証の追加案と混同しない。
 
 ## 検証の範囲
 
