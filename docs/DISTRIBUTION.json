@@ -1,34 +1,31 @@
 {
-  "schema": "ex-initial-distribution-v1",
+  "schema": "ex-candidate-distribution-v2",
   "date": "2026-10-25",
+  "candidate": "v2",
   "status": "private_drive_saved_full_content_readback_verified",
-  "folder": "Projects/romhack-srwex-rebuild/game-images",
-  "candidate_chd_bytes": 347249065,
-  "candidate_chd_sha256": "6962e8439ddd98d9f236305c2e8690576b6567f5a4d9d9e0c81f77b1eb90e33c",
+  "folder": "Projects/romhack-srwex-rebuild/agent-work",
+  "candidate_chd_bytes": 347249179,
+  "candidate_chd_sha256": "945a9640ea50ca0e57cd08efa2d7fe306abf27de7bcdddc6292c4cb853e34a88",
   "parts": [
     {
-      "name": "SRWEX_candidate_v1.zip.001",
+      "name": "SRWEX_candidate_v2.zip.001",
       "bytes": 104857600,
-      "sha256": "5a45a2281d1cfec7bebfe303931d511d596c856d3f94720f544808f54dad44f4",
-      "md5": "e53a82d8348a342fbbd30bcc6b7d8516"
+      "sha256": "2e39cdc010bd1e26b0d48c213c9905e8540ed61764adc30e236dbaef4f55e9d2"
     },
     {
-      "name": "SRWEX_candidate_v1.zip.002",
+      "name": "SRWEX_candidate_v2.zip.002",
       "bytes": 104857600,
-      "sha256": "9e5c99b4b04db7fbb337e5f776a4f992cb2f5ee17b1be21435eef2ce835207f8",
-      "md5": "a7e339a21d891879e376b5df2b0704f3"
+      "sha256": "0c41f579fe2a98fc69f73153b02cd2a8281854cf1d0ef343f82b8a5a4dfef38c"
     },
     {
-      "name": "SRWEX_candidate_v1.zip.003",
+      "name": "SRWEX_candidate_v2.zip.003",
       "bytes": 104857600,
-      "sha256": "c19b69dbcbefaa1372a588ba42f8185e56399b061415dead49e42d81192fbc58",
-      "md5": "c6b0dc43eee32ca89d67a8611b164108"
+      "sha256": "874351e07fcc4184fa97a861ba1167e2a9f36d74a00d82a98b51ad4a9be7a9f3"
     },
     {
-      "name": "SRWEX_candidate_v1.zip.004",
-      "bytes": 32676423,
-      "sha256": "be4606cebfba9f8b3096f770fed0b5b754879a19b8d788eccb11b7c1b0e7b1cf",
-      "md5": "740ba8cb928c859d3e5a85a1807338b6"
+      "name": "SRWEX_candidate_v2.zip.004",
+      "bytes": 32676521,
+      "sha256": "b8d46751b928222b61285f42b8ee86fa71c4ff5694b698352ce2c7d3ac8e3f57"
     }
   ],
   "zip_crc_and_inner_chd_hash_verified": true,
@@ -36,17 +33,59 @@
   "drive_readme_manifest_full_content_verified": true,
   "runtime_verified": false,
   "untouched_original_inputs": true,
-  "runtime_observations": {
-    "user_confirmed": [
-      "prologue_narration_removed",
-      "prologue_R1_fast_forward"
+  "source_commit": "1d45f7afcef1c63e9a6eec5ce2a581b985048a86",
+  "internal_boot": "SRWEXMOD.EXE",
+  "duckstation_id": "SRWEXMODEXE",
+  "previous_v1": {
+    "schema": "ex-initial-distribution-v1",
+    "date": "2026-10-25",
+    "status": "private_drive_saved_full_content_readback_verified",
+    "folder": "Projects/romhack-srwex-rebuild/game-images",
+    "candidate_chd_bytes": 347249065,
+    "candidate_chd_sha256": "6962e8439ddd98d9f236305c2e8690576b6567f5a4d9d9e0c81f77b1eb90e33c",
+    "parts": [
+      {
+        "name": "SRWEX_candidate_v1.zip.001",
+        "bytes": 104857600,
+        "sha256": "5a45a2281d1cfec7bebfe303931d511d596c856d3f94720f544808f54dad44f4",
+        "md5": "e53a82d8348a342fbbd30bcc6b7d8516"
+      },
+      {
+        "name": "SRWEX_candidate_v1.zip.002",
+        "bytes": 104857600,
+        "sha256": "9e5c99b4b04db7fbb337e5f776a4f992cb2f5ee17b1be21435eef2ce835207f8",
+        "md5": "a7e339a21d891879e376b5df2b0704f3"
+      },
+      {
+        "name": "SRWEX_candidate_v1.zip.003",
+        "bytes": 104857600,
+        "sha256": "c19b69dbcbefaa1372a588ba42f8185e56399b061415dead49e42d81192fbc58",
+        "md5": "c6b0dc43eee32ca89d67a8611b164108"
+      },
+      {
+        "name": "SRWEX_candidate_v1.zip.004",
+        "bytes": 32676423,
+        "sha256": "be4606cebfba9f8b3096f770fed0b5b754879a19b8d788eccb11b7c1b0e7b1cf",
+        "md5": "740ba8cb928c859d3e5a85a1807338b6"
+      }
     ],
-    "user_reported_not_working": [
-      "battle_skip",
-      "MAP_weapon_character_cutin_removal"
-    ],
-    "success_message": "1792911216.963449",
-    "failure_message": "1792911186.680579",
-    "overall_success": false
+    "zip_crc_and_inner_chd_hash_verified": true,
+    "drive_all_part_sha256_verified": true,
+    "drive_readme_manifest_full_content_verified": true,
+    "runtime_verified": false,
+    "untouched_original_inputs": true,
+    "runtime_observations": {
+      "user_confirmed": [
+        "prologue_narration_removed",
+        "prologue_R1_fast_forward"
+      ],
+      "user_reported_not_working": [
+        "battle_skip",
+        "MAP_weapon_character_cutin_removal"
+      ],
+      "success_message": "1792911216.963449",
+      "failure_message": "1792911186.680579",
+      "overall_success": false
+    }
   }
 }
