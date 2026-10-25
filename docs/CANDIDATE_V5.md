@@ -22,3 +22,9 @@ v2で確認済みのMAP兵器cut-in除外、プロローグ処理、元の低RAM
 4分割ZIP `.001`〜`.004`を同じフォルダへ置き、`.001`を開いてCHDを取り出す。
 DuckStationのRAMを8 MiBに設定し、旧ステートから復帰せずCHDを新規起動する。通常のゲーム内セーブからの再開は可。
 命中率などが出る開始確認画面で□を押して確認する。もし通常演出へ戻る場合、戦闘画面へ切り替わった後のDuckStationステートには最初の拒否記録が残る。今回の保存時点では実動未確認。
+
+## 媒体照合
+
+CHD `SRWEX_candidate_v5.chd`、347250391 bytes、SHA256 `1b1e8c153a0da5312a124368168ffeffc0bfde14606fc6fd952cdbda6b85225e`。chdman verify成功、再展開579259968Bの両track全byte一致、61sector逆復元原SHA一致、音声pregap150sector維持を確認。source commit `6018ff75f6dd8397aa7781304fb60c65fcbc375a`。
+
+非公開Drive `Projects/romhack-srwex-rebuild/agent-work` に4parts＋説明・manifestを保存し、全6fileを再読込みしてbyte数とSHA256一致を確認した。v2／v3／v4比較媒体は保持。

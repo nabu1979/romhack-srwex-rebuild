@@ -1,0 +1,135 @@
+{
+  "schema": "ex-v5-metadata-repair-validation",
+  "source_commit": "6018ff75f6dd8397aa7781304fb60c65fcbc375a",
+  "test_entrypoints": 24,
+  "all_passed": true,
+  "actual_v4_core_matches": true,
+  "actual_v4_first_rejection": "B8 bank0 absent while original bank3 registered",
+  "capture_bytes": 838,
+  "descriptor_rows": 21,
+  "zero_descriptor_extra_bytes": 56,
+  "private_display_state_bytes": 5120,
+  "registry_replaced": false,
+  "pixel_payload_changed": false,
+  "gameplay_calculation_changed": false,
+  "runtime_verified": false,
+  "independent_reviews": [
+    "capture implementation and actual POST fixture",
+    "display preflight and zero-row lease/restore"
+  ],
+  "chd": {
+    "chd_bytes": 347250391,
+    "chd_sha256": "1b1e8c153a0da5312a124368168ffeffc0bfde14606fc6fd952cdbda6b85225e",
+    "chd_raw_overall_sha1_verified": true,
+    "roundtrip_tracks_byte_identical_to_candidate": true,
+    "changed_sectors": 61,
+    "reverse_original_track1_sha256": "8f4eee388ef4ef00848ad27990d11f60bc5cdfb4221571a49cbc083ac706a78c",
+    "audio_original_sha256": "2fbf5a94ffc8b475741529c4a95d580c937ca37db31db227e0d6c7a917a1e95f",
+    "roundtrip_bin_sha256": "c45cc8d25eb89fca402473affd1a7a1a1ee43b76889aa2b1d7f2170cd8c6d5bc",
+    "roundtrip_bytes": 579259968,
+    "audio_pregap_sectors": 150,
+    "runtime_verified": false,
+    "drive_uploaded": false,
+    "bounded_bank3_zero_metadata_repair_on_v2": true,
+    "source_commit": "6018ff75f6dd8397aa7781304fb60c65fcbc375a"
+  },
+  "tests": [
+    {
+      "file": "analysis/battle-skip/test_control_component.py",
+      "returncode": 0
+    },
+    {
+      "file": "analysis/battle-skip/test_diagnostics.py",
+      "returncode": 0
+    },
+    {
+      "file": "analysis/battle-skip/test_handoff.py",
+      "returncode": 0
+    },
+    {
+      "file": "analysis/battle-skip/test_input_issuer.py",
+      "returncode": 0
+    },
+    {
+      "file": "analysis/battle-skip/test_lifecycle_component.py",
+      "returncode": 0
+    },
+    {
+      "file": "analysis/battle-skip/test_metadata_diagnostics.py",
+      "returncode": 0
+    },
+    {
+      "file": "analysis/map-start-index/test_contract.py",
+      "returncode": 0
+    },
+    {
+      "file": "analysis/map-start-index/test_native.py",
+      "returncode": 0
+    },
+    {
+      "file": "analysis/music-cache/test_component.py",
+      "returncode": 0
+    },
+    {
+      "file": "analysis/presentation/test_map_cutin_plan.py",
+      "returncode": 0
+    },
+    {
+      "file": "analysis/presentation/test_prologue_callback.py",
+      "returncode": 0
+    },
+    {
+      "file": "analysis/presentation/test_stage_title_plan.py",
+      "returncode": 0
+    },
+    {
+      "file": "analysis/presentation/test_title_character_candidate.py",
+      "returncode": 0
+    },
+    {
+      "file": "analysis/presentation/test_title_fade_candidate.py",
+      "returncode": 0
+    },
+    {
+      "file": "analysis/result-display/test_capture_component.py",
+      "returncode": 0
+    },
+    {
+      "file": "analysis/result-display/test_capture_contract.py",
+      "returncode": 0
+    },
+    {
+      "file": "analysis/result-display/test_native_display.py",
+      "returncode": 0
+    },
+    {
+      "file": "implementation/loader/test_loader.py",
+      "returncode": 0
+    },
+    {
+      "file": "implementation/media/test_apply.py",
+      "returncode": 0
+    },
+    {
+      "file": "implementation/media/test_plan.py",
+      "returncode": 0
+    },
+    {
+      "file": "implementation/test_presentation_bundle.py",
+      "returncode": 0
+    },
+    {
+      "file": "implementation/test_runtime_init.py",
+      "returncode": 0
+    },
+    {
+      "file": "tools/test_extract_skip_diagnostic.py",
+      "returncode": 0
+    },
+    {
+      "file": "tools/test_skip_metadata.py",
+      "returncode": 0
+    }
+  ],
+  "distribution_full_six_file_readback_verified": true
+}
