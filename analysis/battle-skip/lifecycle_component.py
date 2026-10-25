@@ -7,9 +7,12 @@ Step(a0=receipt):0wait,1restored,2prelease reject,3fault. Step owns phase3/4.
 from control_component import Assembler,need,OPERAND,DEPTH,PREFIX,MAX_DEPTH,ADMISSION
 COMMIT=0x8008EC18;COMMIT_OPERAND=0x80011F05;NESTED_RETURN=0x80011EA0
 
-def emit(base,receipt,step,control_state,index_state=None):
+from diagnostics import event as diagnostic_event
+
+def emit(base,receipt,step,control_state,index_state=None,*,diagnostics=False):
  for p in (base,receipt,step,control_state):need(p%4==0 and 0x80200000<=p<0x80800000,'explicit expanded RAM binding')
  a=Assembler(base)
+ def diag(code):diagnostic_event(a,code,diagnostics)
  def ld(r,o,b):a.lw(r,o,b);a.nop()
  def read(r,p):a.li('t6',p);ld(r,0,'t6')
  def ne(x,y,l):a.b(5,x,y,l);a.nop()
@@ -24,14 +27,14 @@ def emit(base,receipt,step,control_state,index_state=None):
  a.li('t7',6);eq('t1','t7','wait')
  # Only selected,leased,restored may intercept; unknownphase is safetyfault.
  a.li('t7',2);eq('t1','t7','authenticate');a.li('t7',3);eq('t1','t7','authenticate');ck('t1',4,'fault')
- a.label('authenticate');ld('t1',4,'t0');eq('t1','zero','fault');a.sw('t1',80,'sp')
+ a.label('authenticate');diag(0x51);ld('t1',4,'t0');eq('t1','zero','fault');a.sw('t1',80,'sp')
  read('t1',OPERAND);ck('t1',COMMIT_OPERAND,'fault')
  ld('t1',8,'t0');a.i(11,'t2','t1',1,'sltiu');ne('t2','zero','fault');a.i(11,'t2','t1',MAX_DEPTH+1,'sltiu');eq('t2','zero','fault')
  a.add('t2','t1',1);read('t3',DEPTH);ne('t2','t3','fault')
  a.li('t2',PREFIX);a.add('t3','t0',12)
  a.label('prefix');ld('t4',0,'t2');ld('t5',0,'t3');ne('t4','t5','fault');a.add('t2','t2',4);a.add('t3','t3',4);a.add('t1','t1',-1);ne('t1','zero','prefix')
  ld('t1',0,'t2');ck('t1',NESTED_RETURN,'fault')
- a.mov('a0','t0');a.j(step,True);a.nop()
+ diag(0x52);a.mov('a0','t0');a.j(step,True);a.nop()
  a.li('t0',receipt);ld('t1',4,'t0');ld('t2',80,'sp');ne('t1','t2','fault')
  read('t1',OPERAND);ck('t1',COMMIT_OPERAND,'fault')
  ld('t1',8,'t0');a.i(11,'t2','t1',1,'sltiu');ne('t2','zero','fault');a.i(11,'t2','t1',MAX_DEPTH+1,'sltiu');eq('t2','zero','fault')
@@ -43,7 +46,7 @@ def emit(base,receipt,step,control_state,index_state=None):
  ld('t1',0,'t0');a.li('t7',2);eq('t1','t7','wait');ck('t1',3,'fault');a.j('wait');a.nop()
  a.label('restored');ld('t1',0,'t0');ck('t1',4,'fault');a.j('consume');a.nop()
  a.label('rejected');ld('t1',0,'t0');ck('t1',2,'fault')
- a.label('consume');a.li('t1',5);a.sw('t1',0,'t0');a.j('original');a.nop()
+ a.label('consume');diag(0x53);a.li('t1',5);a.sw('t1',0,'t0');a.j('original');a.nop()
  # Only the exact consumed transaction is a duplicate. Inactive phase5 has
  # no lease; an unrelated native commit must never be stalled by its tombstone.
  a.label('consumed');ld('t1',4,'t0');eq('t1','zero','consumed_foreign')
@@ -55,7 +58,7 @@ def emit(base,receipt,step,control_state,index_state=None):
  ld('t1',0,'t2');ck('t1',NESTED_RETURN,'consumed_foreign')
  a.j('wait');a.nop()
  a.label('consumed_foreign');a.sw('zero',0,'t0');a.j('original');a.nop()
- a.label('fault');a.li('t0',receipt);a.li('t1',6);a.sw('t1',0,'t0')
+ a.label('fault');diag(0xFFFF);a.li('t0',receipt);a.li('t1',6);a.sw('t1',0,'t0')
  a.label('wait');a.li('v0',0);a.j('restore_wait');a.nop()
  a.label('original');ld('v0',84,'sp')
  for i,r in enumerate(regs):ld(r,16+4*i,'sp')

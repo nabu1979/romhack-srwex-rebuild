@@ -5,6 +5,8 @@ No window-template hook is emitted without independent EX binding proof.
 """
 from pathlib import Path
 import importlib.util
+_dp=Path(__file__).resolve().parents[1]/'battle-skip/diagnostics.py'
+_ds=importlib.util.spec_from_file_location('ex_display_diagnostics',_dp);_dm=importlib.util.module_from_spec(_ds);_ds.loader.exec_module(_dm)
 P=Path(__file__).resolve().parents[1]/'music-cache/assembler.py'
 s=importlib.util.spec_from_file_location('ex_display_assembler',P);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
 STATE_BYTES=4864
@@ -20,12 +22,13 @@ LEASED=[(0x8014e978,8),(0x80133ee0,1),(0x80133f78,4),(0x80133dc0,12),(0x80134028
 # Before-metadata image is1326B; remaining room reserved for caller/invariant data.
 assert META+1326<=STATE_BYTES
 
-def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,bank_valid=None,roots_valid=None):
+def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,bank_valid=None,roots_valid=None,diagnostics=False):
  for entry in (bank_valid,roots_valid):
   if entry is None or entry%4 or not 0x80205000<=entry<0x80206000:raise ValueError("Explicit EX capture bank/root validator entry required")
  if payload_base != PAYLOAD_BASE:raise ValueError('Authenticated EX capture payload only')
  if code_base%4 or state_base%16:raise ValueError('code/state alignment')
  a=m.Assembler(code_base)
+ def diag(code):_dm.event(a,code,diagnostics)
  def ld(r,off=0,b='t0',width=4):a.i({1:36,2:37,4:35}[width],r,b,off,'load');a.nop()
  def st(r,off=0,b='t0',width=4):a.i({1:40,2:41,4:43}[width],r,b,off,'store')
  def eq(x,y,l):a.b(4,x,y,l);a.nop()
@@ -125,7 +128,7 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  a.label('miss_only');a.li('t1',7);st('t1',PHASE,'s0');ld('t0',REQUEST+32,'s0');a.li('t1',4);st('t1',0,'t0');a.li('v0',1);jump('return')
  a.label('done');ld('t0',REQUEST+32,'s0');ld('t1',0,'t0');a.li('t2',4);eq('t1','t2','done_ready');constcheck('t1',3,'fault');st('t2',0,'t0');a.label('done_ready');a.li('v0',1);jump('return')
  a.label('reject');a.li('v0',2);jump('return')
- a.label('fault');a.li('t1',8);st('t1',PHASE,'s0');a.li('v0',3);jump('return')
+ a.label('fault');diag(0xFFFF);a.li('t1',8);st('t1',PHASE,'s0');a.li('v0',3);jump('return')
  a.label('wait');a.li('v0',0)
  a.label('return')
  for i,r in enumerate(['s0','s1','s2','s3','s4','s5','ra']):ld(r,16+4*i,'sp')
@@ -160,26 +163,27 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  eq('t6','zero','scan_bad');a.label('scan_queue_next');a.add('t0','t0',16);a.add('t3','t3',-1);ne('t3','zero','scan_queue');a.jr('ra');a.nop()
  a.label('scan_bad');# tail exit via controller frame; do not overwrite foreign state
  jump('fault')
- a.label('preflight')
+ a.label('preflight');diag(0xB2)
  # Reject before any mutation if original renderer/queue is owned or disabled.
  readabs('t1',0x80153c4c);ne('t1','zero','preflight_no')
- readabs('t1',0x8014b260,2);mask('t1',1);ne('t1','zero','preflight_no')
+ diag(0xB3);readabs('t1',0x8014b260,2);mask('t1',1);ne('t1','zero','preflight_no')
  readabs('t1',0x8014b270);constcheck('t1',0x8018661c,'preflight_no')
  readabs('t1',0x8014b262,2);constcheck('t1',64,'preflight_no')
  readabs('t1',0x8014b668,1);ne('t1','zero','preflight_no')
- readabs('t1',0x8014d710);mask('t1',0x34);ne('t1','zero','preflight_no')
- readabs('t1',0x8014ebc8);mask('t1',0x200);eq('t1','zero','preflight_no')
- readabs('t0',0x80133c4c);a.li('t2',0x80000000);a.rr(43,'t1','t0','t2','sltu');ne('t1','zero','preflight_no');a.li('t2',0x801fff5f);a.rr(43,'t1','t2','t0','sltu');ne('t1','zero','preflight_no');ld('t1',0xa0,'t0',1);mask('t1',4);ne('t1','zero','preflight_no')
+ diag(0xB5);readabs('t1',0x8014d710);mask('t1',0x34);ne('t1','zero','preflight_no')
+ diag(0xB6);readabs('t1',0x8014ebc8);mask('t1',0x200);eq('t1','zero','preflight_no')
+ diag(0xB7);readabs('t0',0x80133c4c);a.li('t2',0x80000000);a.rr(43,'t1','t0','t2','sltu');ne('t1','zero','preflight_no');a.li('t2',0x801fff5f);a.rr(43,'t1','t2','t0','sltu');ne('t1','zero','preflight_no');ld('t1',0xa0,'t0',1);mask('t1',4);ne('t1','zero','preflight_no')
  # No pre-existing active task or occupied queue may be borrowed.
- a.li('t0',0x8018661c);a.li('t3',64);a.label('check_pool');ld('t1',0,'t0');mask('t1',1);ne('t1','zero','preflight_no');a.add('t0','t0',40);a.add('t3','t3',-1);ne('t3','zero','check_pool')
+ diag(0xB4);a.li('t0',0x8018661c);a.li('t3',64);a.label('check_pool');ld('t1',0,'t0');mask('t1',1);ne('t1','zero','preflight_no');a.add('t0','t0',40);a.add('t3','t3',-1);ne('t3','zero','check_pool')
  a.li('t0',0x8014b468);a.li('t3',32);a.li('t2',255);a.label('check_queue');ld('t1',1,'t0',1);ne('t1','t2','preflight_no');a.add('t0','t0',16);a.add('t3','t3',-1);ne('t3','zero','check_queue')
  # Exact EX bank tables and capacities: independently decoded EX layout.
+ diag(0xB8)
  for addr,value,width in [(0x8014b27c,0x8018e41c,4),(0x8014b280,0x8018d41c,4),(0x8014b2ba,0,2),(0x8014b340,96,2),(0x80133c34,0x8019c000,4)]:
   readabs('t1',addr,width);constcheck('t1',value,'preflight_no')
  for off,minimum in [(154,198),(56,198),(6,198),(288,272),(58,368),(8,368)]:
   readabs('t1',0x8014b260+off,2);a.i(11,'t2','t1',minimum,'sltiu');ne('t2','zero','preflight_no')
  readabs('t1',0x8014d710);mask('t1',0x2000);ne('t1','zero','preflight_no')
- a.li('v0',1);a.jr('ra');a.nop();a.label('preflight_no');a.li('v0',0);a.jr('ra');a.nop()
+ a.li('v0',1);a.jr('ra');a.nop();a.label('preflight_no');diag(0xFFFF);a.li('v0',0);a.jr('ra');a.nop()
  # Identity recheck at lease time; postlude may have changed resources but
  # actor/raw ownership and HP must still match the prepared ordinary request.
  a.label('identity')
@@ -205,7 +209,7 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  # Only private state and receipt payload+76 are written, never game state.
  a.label('prepare');a.add('sp','sp',-48)
  for i,r in enumerate(['s0','s1','s2','s3','s4','s5','ra']):st(r,16+4*i,'sp')
- a.li('s0',state_base);a.mov('s1','a0');a.mov('s5','a1');constcheck('s1',0x80216000,'prepare_no');constcheck('s5',0x80216100,'prepare_no')
+ diag(0xB1);a.li('s0',state_base);a.mov('s1','a0');a.mov('s5','a1');constcheck('s1',0x80216000,'prepare_no');constcheck('s5',0x80216100,'prepare_no')
  ld('t1',PHASE,'s0');eq('t1','zero','prepare_idle');a.li('t2',7);ne('t1','t2','prepare_no');ld('t1',28,'s0');ne('t1','zero','prepare_no')
  a.label('prepare_idle');ld('t1',0,'s1');constcheck('t1',3,'prepare_no');ld('t1',0,'s5');constcheck('t1',1,'prepare_no')
  ld('t1',72,'s1');eq('t1','zero','prepare_no');ld('t2',4,'s5');ne('t1','t2','prepare_no')
@@ -213,11 +217,11 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  a.mov('t5','t1');a.add('t3','s1',8);a.add('t4','s5',12);a.label('prepare_prefix')
  ld('t1',0,'t3');ld('t2',0,'t4');ne('t1','t2','prepare_no');a.add('t3','t3',4);a.add('t4','t4',4);a.add('t5','t5',-1);ne('t5','zero','prepare_prefix')
  call('preflight');eq('v0','zero','prepare_no')
- call(bank_valid);eq('v0','zero','prepare_no')
- readabs('t1',CAPTURE);st('t1',4184,'s0');call('capture_ready');eq('v0','zero','prepare_no')
+ diag(0xB9);call(bank_valid);eq('v0','zero','prepare_no')
+ diag(0xBA);readabs('t1',CAPTURE);st('t1',4184,'s0');call('capture_ready');eq('v0','zero','prepare_no')
  # Native calc excludes exactly FB/FC/FD from weapon-index processing.
  # Do not invent a32-weapon bound. Authenticated original UI supplies index.
- readabs('t1',0x80133fbc,2);st('t1',4188,'s0',2);a.i(12,'t2','t1',255,'andi');a.i(11,'t2','t2',251,'sltiu');eq('t2','zero','prepare_no')
+ diag(0xBB);readabs('t1',0x80133fbc,2);st('t1',4188,'s0',2);a.i(12,'t2','t1',255,'andi');a.i(11,'t2','t2',251,'sltiu');eq('t2','zero','prepare_no')
  a.shift(2,'t1','t1',8,'srl');a.i(11,'t2','t1',251,'sltiu');ne('t2','zero','command_ok')
  # FB original calc bypasses counter work; only admit its completely empty record.
  a.li('t2',251);eq('t1','t2','counter_passive');a.li('t2',252);eq('t1','t2','counter_passive');a.li('t2',253);ne('t1','t2','prepare_no')
@@ -228,7 +232,7 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  ld('t3',88,'s1');a.i(11,'t4','t3',2,'sltiu');eq('t4','zero','prepare_no');ld('t4',80,'s1');eq('t4','zero','issuer_command_ok')
  constcheck('t3',1,'prepare_no');a.li('t5',2);eq('t4','t5','issuer_dodge');constcheck('t4',3,'prepare_no');constcheck('t1',252,'prepare_no');jump('issuer_command_ok')
  a.label('issuer_dodge');constcheck('t1',253,'prepare_no');a.label('issuer_command_ok')
- readabs('s2',0x80133c38);constcheck('s2',0x8019a218,'prepare_no')
+ diag(0xBC);readabs('s2',0x80133c38);constcheck('s2',0x8019a218,'prepare_no')
  readabs('s3',0x80133c44);constcheck('s3',0x8019ac28,'prepare_no')
  for side in range(2):
   readabs('t1',0x80133f0c+1-side,1);a.i(11,'t2','t1',74,'sltiu');eq('t2','zero','prepare_no');st('t1',REQUEST+side*12,'s0',2);st('zero',REQUEST+side*12+6,'s0',2)
@@ -239,7 +243,7 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
   st('t0',REQUEST+side*12+8,'s0');ld('t1',22,'t0',2);eq('t1','zero','prepare_no');st('t1',REQUEST+side*12+4,'s0',2)
   readabs('t2',0x80134020-side*8+2,2);readabs('t3',0x80134020-side*8+4,2);ne('t2','t3','prepare_no');st('t2',REQUEST+side*12+2,'s0',2)
  ld('t1',REQUEST,'s0',2);ld('t2',REQUEST+12,'s0',2);eq('t1','t2','prepare_no');ld('t1',REQUEST+8,'s0');ld('t2',REQUEST+20,'s0');eq('t1','t2','prepare_no')
- a.li('s4',0);a.li('s2',0) # s2=ordinary primary lethal suppresses counter impact
+ diag(0xBD);a.li('s4',0);a.li('s2',0) # s2=ordinary primary lethal suppresses counter impact
  for side in range(2):
   readabs('t1',0x80134020-side*8,2);ld('t2',REQUEST+side*12+2,'s0',2);ld('t3',REQUEST+side*12+4,'s0',2)
   if side==0:
@@ -263,8 +267,8 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  copy(state_base+RESULTS,0x80134018,16)
  a.add('a0','s0',HEADER);a.mov('a1','s5');a.li('a2',76);call('copy')
  a.add('a0','s5',76);a.add('a1','s0',REQUEST);a.li('a2',REQUEST_BYTES);call('copy')
- st('zero',PHASE,'s0');a.li('v0',1);jump('prepare_return')
- a.label('prepare_no');a.li('v0',0)
+ diag(0x31);st('zero',PHASE,'s0');a.li('v0',1);jump('prepare_return')
+ a.label('prepare_no');diag(0xFFFF);a.li('v0',0)
  a.label('prepare_return')
  for i,r in enumerate(['s0','s1','s2','s3','s4','s5','ra']):ld(r,16+4*i,'sp')
  a.add('sp','sp',48);a.jr('ra');a.nop()

@@ -16,19 +16,23 @@ display=module('ex_display_bundle',ROOT/'analysis/result-display/native_display.
 verifier=module('ex_hook_verifier',ROOT/'tools/verify_runtime_hooks.py')
 import runtime_init
 
-def emit(boot,target_map_effect,map_index=False):
+def emit(boot,target_map_effect,map_index=False,diagnostics=False):
     validate();proof=verifier.verify_blob(boot)
     # The caller must derive this exact effect bank from the hash-gated original
     # plus reviewed presentation recipes; this helper never reads a user path.
     spec=capture.reference_spec(target_map_effect)
     captured=capture.emit(**spec)
-    shown=display.emit(bank_valid=captured['entries']['bank_valid'],roots_valid=captured['entries']['roots_valid'])
+    shown=display.emit(bank_valid=captured['entries']['bank_valid'],roots_valid=captured['entries']['roots_valid'],diagnostics=diagnostics)
     state=DATA['battle_receipt'][0];receipt=DATA['display_receipt'][0]
-    ib,_,il=inputs.emit(CODE['battle_input'][0],state,receipt=receipt)
-    cb,_,cl=control.emit(CODE['battle_control'][0],state,receipt=receipt,prepare=shown['entries']['prepare'])
-    lb,_,ll=lifecycle.emit(CODE['battle_commit'][0],receipt,shown['entries']['step'],state,index_state=DATA['index_state'][0] if map_index else None)
-    init,_,init_labels=runtime_init.emit(map_index=map_index)
+    ib,_,il=inputs.emit(CODE['battle_input'][0],state,receipt=receipt,diagnostics=diagnostics)
+    cb,_,cl=control.emit(CODE['battle_control'][0],state,receipt=receipt,prepare=shown['entries']['prepare'],diagnostics=diagnostics)
+    lb,_,ll=lifecycle.emit(CODE['battle_commit'][0],receipt,shown['entries']['step'],state,index_state=DATA['index_state'][0] if map_index else None,diagnostics=diagnostics)
+    init,_,init_labels=runtime_init.emit(map_index=map_index,diagnostics=diagnostics)
     parts=[('battle_input',fit('battle_input',ib),ib),('battle_control',fit('battle_control',cb),cb),('battle_commit',fit('battle_commit',lb),lb),('result_display',fit('result_display',shown['code']),shown['code']),('metadata_capture',fit('metadata_capture',captured['code']),captured['code']),('init_lifecycle',fit('init_lifecycle',init),init)]
+    if diagnostics:
+        import diagnostics as diag
+        diagnostic=diag.emit()
+        parts.append(('diagnostics',fit('diagnostics',diagnostic['code']),diagnostic['code']))
     def jump(address,link=False):
         if address%4 or not 0x80200000<=address<0x80210000:raise ValueError('Resident jump target')
         return ((3 if link else 2)<<26)|((address>>2)&0x3ffffff)
@@ -55,5 +59,5 @@ def emit(boot,target_map_effect,map_index=False):
         candidate=index.emit();parts.append(('map_index',fit('map_index',candidate['code']),candidate['code']));patches.extend(candidate['patches'])
         index_proof={k:v for k,v in candidate.items() if k!='code'}
         index_proof.update(root_invalidation_composed=True,cold_initialization_composed=True)
-    summary={'map_index':index_proof,'hook_authentication':proof,'component_bytes':{n:len(b)for n,_,b in parts},'map_effect_sha256':hashlib.sha256(target_map_effect).hexdigest(),'map_effect_runtime_crc32':spec['bank_crc32'],'runtime_bank_base_from_natural_operand':True,'runtime_bank_base_state_offset':36,'runtime_exact_raw_representation_required':True,'runtime_verified':False,'remaining_runtime_limits':['original game execution pending','same-script glyph transitions across maps unverified','unknown special recipients use original animation'],'init_entry':init_labels['init'],'entries':{'input':il,'control':cl,'lifecycle':ll,'capture':captured['entries'],'display':shown['entries']}}
+    summary={'diagnostics':diagnostics,'map_index':index_proof,'hook_authentication':proof,'component_bytes':{n:len(b)for n,_,b in parts},'map_effect_sha256':hashlib.sha256(target_map_effect).hexdigest(),'map_effect_runtime_crc32':spec['bank_crc32'],'runtime_bank_base_from_natural_operand':True,'runtime_bank_base_state_offset':36,'runtime_exact_raw_representation_required':True,'runtime_verified':False,'remaining_runtime_limits':['original game execution pending','same-script glyph transitions across maps unverified','unknown special recipients use original animation'],'init_entry':init_labels['init'],'entries':{'input':il,'control':cl,'lifecycle':ll,'capture':captured['entries'],'display':shown['entries']}}
     return parts,patches,summary

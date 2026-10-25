@@ -13,11 +13,14 @@ PLAYER_RETURNS=(0x8001138B,0x800112A3);ENEMY_RETURN=0x8001743F
 CHOICE=80;EXPECTED_COUNTER=84;ROLE=88;PRIMARY=92
 COMMAND_PRIMARY=0x80133FBC;COMMAND_COUNTER=0x80133FBD
 
-def emit(base,state,*,receipt=None):
+from diagnostics import event as diagnostic_event
+
+def emit(base,state,*,receipt=None,diagnostics=False):
  need(base%4==state%4==0,'aligned')
  need(STATE_BYTES>=96,'control state must provide frozen 96-byte issuer ABI')
  need(0x80200000<=base<0x807FE000 and 0x80200000<=state<=0x807FFFFF-STATE_BYTES,'expanded RAM')
  a=Assembler(base);regs=['t0','t1','t2','t3','t4','t5','t6','t7'];frame=48
+ def diag(code):diagnostic_event(a,code,diagnostics)
  def ld(r,o,b,width=4):a.mem({1:36,2:37,4:35}[width],r,o,b);a.nop()
  def read(r,p,width=4):a.li('t6',p);ld(r,0,'t6',width)
  def ne(x,y,l):a.b(5,x,y,l);a.nop()
@@ -28,6 +31,9 @@ def emit(base,state,*,receipt=None):
   for i,r in enumerate(regs):a.sw(r,4*i,'sp')
   a.li('t0',0 if role=='player'else 1);a.sw('t0',32,'sp');a.j('inspect');a.nop()
  a.label('inspect');a.li('t0',state)
+ if diagnostics:
+  ld('t1',0,'t0');a.li('t7',3);ne('t1','t7','diagnostic_no_pending_cancel')
+  diag(0x13);diag(0xFFFF);a.label('diagnostic_no_pending_cancel')
  # Every new original prompt sampling invalidates an old pending/calculated
  # request. Only phase7 (release armed) may survive to accept the first press.
  ld('t1',0,'t0');a.li('t7',7);eq('t1','t7','route')
@@ -74,7 +80,7 @@ def emit(base,state,*,receipt=None):
  a.li('t2',PREFIX);a.add('t3','t0',8)
  a.label('match');ld('t4',0,'t2');ld('t5',0,'t3');ne('t4','t5','cancel')
  a.add('t2','t2',4);a.add('t3','t3',4);a.add('t1','t1',-1);ne('t1','zero','match')
- a.li('t1',3);a.sw('t1',0,'t0');a.sw('zero',ADMISSION,'t0')
+ a.li('t1',3);a.sw('t1',0,'t0');a.sw('zero',ADMISSION,'t0');diag(0x12)
  ld('t1',32,'sp');ne('t1','zero','enemy_accept');a.i(13,'a0','a0',0x20,'ori');a.j('out');a.nop()
  a.label('enemy_accept');a.i(13,'s3','s3',0x20,'ori');a.j('out');a.nop()
  a.label('arm');ld('t2',GENERATION,'t0');a.li('t7',0xFFFFFFFF);eq('t2','t7','cancel')
