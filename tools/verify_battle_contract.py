@@ -71,6 +71,35 @@ def verify(path):
     need(read(call_site, 1) == b'\x06', 'Enemy caller opcode')
     displacement = struct.unpack('<i', read(call_site + 1, 4))[0]
     need(call_site + 1 + displacement == 0x80011BBB, 'Enemy call target')
+    # Original short-call semantics independently prove both player return sites
+    # and the nested commit return; no fixed depth is inferred from these sites.
+    eq(0x80117780 + 5 * 4, 0x80062EE0)
+    for address, expected in {
+        0x80062EE4: 0x24428C18, 0x80062EEC: 0x8CA53EA8,
+        0x80062EF4: 0x8C843E88, 0x80062F04: 0x24820002,
+        0x80062F08: 0xAC620000, 0x80062F10: 0xAC253EA8,
+        0x80062F2C: 0x00822021,
+        # Player selects mapped bank for suboperand=0; displaced replay is exact.
+        0x800647AC: 0x3C028015, 0x800647B0: 0x9444D704,
+        0x800647B4: 0x3C028013, 0x800647B8: 0x8C423E88,
+        0x80064818: 0x30820020, 0x80064824: 0x30820040,
+        # Enemy reads mapped repeat bank, then merges the original injection bank.
+        0x80063888: 0x3C028015, 0x8006388C: 0x9453D702,
+        0x8006389C: 0x94423F7C, 0x800638A8: 0x02628025,
+        0x800638AC: 0x32020020, 0x800638BC: 0x24025002,
+        # Menu creation reads script menu type and writes the EX menu-type global.
+        0x800649C8: 0x90A20001, 0x800649D4: 0xA022403C,
+        # Choice lookup indexes original menu-selection storage.
+        0x80063F98: 0x9063403C, 0x80063F9C: 0x2442E078,
+    }.items():
+        eq(address, expected)
+    for return_address, target in [(0x8001138B, 0x80011BBB),
+                                    (0x800112A3, 0x80011BBB),
+                                    (0x80011EA0, 0x80011EFF)]:
+        site = return_address - 3
+        need(read(site, 1) == b'\x05', 'Original short call')
+        displacement = struct.unpack('<h', read(site + 1, 2))[0]
+        need(site + 1 + displacement == target, 'Original short-call target')
     contexts = {
         'player_prompt': (0x80011DDC, 32),
         'enemy_prompt': (0x80011D67, 32),

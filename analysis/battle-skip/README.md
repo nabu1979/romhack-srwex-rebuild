@@ -1,9 +1,9 @@
 # EX battle-skip control candidate (uninstalled)
 
-This source emits only a calculation receipt wrapper and a D0 branch gate for
+This source emits only native input issuers, a calculation receipt wrapper and a D0 branch gate for
 EX original BOOT SHA-256
 `9cdc5cd2a63540d62a8f9c2edaa837eea6e06fb30580777a989f393f1e106f7b`.
-No media patch, runtime installation, input adapter, HP display, or playable
+No media patch, runtime installation, HP display, or playable
 battle-skip deliverable is produced here.
 
 ## Original route retained
@@ -25,19 +25,22 @@ battle-skip deliverable is produced here.
 
 ## Receipt ABI and unresolved input integration
 
-Private state is 48 bytes: phase at 0 (0 idle / 3 pending / 1 calculated), depth
-at 4, up to eight return addresses at 8, nonzero generation at 40, admission
-receipt exactly 1 at 44. Depth 1..8 is a bounded buffer contract, NOT a claim
+Private state is 80 bytes: phase at 0 (0 idle / 3 pending / 1 calculated), depth
+at 4, sixteen return-address slots at 8..71, nonzero generation at 72, admission
+receipt exactly 1 at 76. Depth 1..15 is a bounded buffer contract, NOT a claim
 that all such EX callers are authentic. Full captured prefix must match.
 
 **A prefix equality check does not establish caller authenticity.** Installation
-is prohibited until the original input issuer independently verifies exact
-native prompt, caller ancestry, menu ownership, mapped release/press transition,
-no synthetic confirmation, valid ordinary actor/recipient/resource structure,
-and prompt/root cancellation. Admission at offset44 is not a bypass of those
+is prohibited until independent gameplay admission verifies valid ordinary
+actor/recipient/resource structure and original ability-result compatibility.
+The issuer now verifies exact native prompt, known terminal caller, menu
+ownership, mapped release/press transition, and absence of synthetic
+confirmation; captures the full bounded caller prefix; cancels on next sample.
+Root-reset callback is emitted but must be wired by the verified loader.
+Admission at offset76 is not a bypass of those
 checks and must never simply be set by a loader.
 
-Verified input observations, not implemented adapters:
+Implemented native adapters based on the verified EX contract:
 - Player sample `800647B4`: displaced `lui/lw` restores operand access; original
   `a1=0` selects mapped input `8014D704` into `a0` before this site.
 - Enemy sample `800638A8`: original `s3 | v0`, with `v0` sourced from synthetic
@@ -49,11 +52,16 @@ Verified input observations, not implemented adapters:
 
 Neither source/menu globals nor cancellation flow is imported by offset-diff
 from SRW3. Unknown caller/depth/classification must remain original behavior.
-The stage is **not installable** until these dependencies are supplied.
+The issuer clears admission on release, acceptance and cancellation; input alone
+cannot cause a skip. Gameplay admission and HP display remain unimplemented.
+The stage is **not installable** until independent gameplay admission and the
+verified loader/root initialization are supplied. State must initially be zero;
+generation wrap is rejected rather than reusing a token.
 
 ## Synthetic tests
 
-Run `python -B analysis/battle-skip/test_control_component.py`.
+Run `python -B analysis/battle-skip/test_control_component.py` and
+`python -B analysis/battle-skip/test_input_issuer.py`.
 The host MIPS-I model includes branch and load delay behavior. Tests check
 bounded prefix matching, accepted/rejected flags, no-token/admission fallback,
 original branch preservation, single original-calculation stub call, register

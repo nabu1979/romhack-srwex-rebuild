@@ -10,7 +10,7 @@ blob,rows,labels=emit(BASE,STATE)
 def machine(entry,phase=1,depth=2,operand=D0_OPERAND,flags=(2,3),v0=0):
  r=[0x100+i for i in range(32)];r[29]=0x801F0000;r[31]=STOP;r[2]=v0
  m=Machine(words(blob,BASE),entry,r)
- m.put(STATE,phase);m.put(STATE+4,depth);m.put(STATE+40,123);m.put(STATE+44,1)
+ m.put(STATE,phase);m.put(STATE+4,depth);m.put(STATE+GENERATION,123);m.put(STATE+ADMISSION,1)
  m.put(OPERAND,operand);m.put(DEPTH,depth)
  for i in range(MAX_DEPTH):m.put(STATE+8+i*4,0x80010000+4*i);m.put(PREFIX+4*i,0x80010000+4*i)
  for p,f in zip([0x80134018,0x80134020],flags):m.put(p,f,2)
@@ -23,17 +23,17 @@ def run(m,stops):
  raise AssertionError('model did not terminate')
 
 cases=[]
-for depth in [1,2,6,8]:
+for depth in [1,2,6,8,15]:
  for f in ALLOWED_FLAGS:
   m,r=machine(labels['d0_gate'],depth=depth,flags=(f,f));end=run(m,[D0_TRUE,D0_FALSE])
-  assert end==D0_TRUE and m.get(STATE)==0 and m.get(STATE+44)==0
+  assert end==D0_TRUE and m.get(STATE)==0 and m.get(STATE+ADMISSION)==0
   assert m.r==[0]+r[1:] and not m.load_hazards
   assert all(STATE<=p<STATE+STATE_BYTES or r[29]-40<=p<r[29] for p,_,_ in m.writes)
   cases.append('accepted ordinary flags with bounded dynamic prefix')
 for name,edit in [
- ('zero depth',lambda m:m.put(DEPTH,0)),('overdepth',lambda m:m.put(STATE+4,9)),
+ ('zero depth',lambda m:m.put(DEPTH,0)),('overdepth',lambda m:m.put(STATE+4,16)),
  ('wrong operand',lambda m:m.put(OPERAND,0x80011E69)),('prefix mismatch',lambda m:m.put(PREFIX,4)),
- ('no token',lambda m:m.put(STATE+40,0)),('no admission',lambda m:m.put(STATE+44,0)),
+ ('no token',lambda m:m.put(STATE+GENERATION,0)),('no admission',lambda m:m.put(STATE+ADMISSION,0)),
  ('unsupported flag',lambda m:m.put(0x80134020,0x80,2)),('unknown phase',lambda m:m.put(STATE,7))]:
  for orig in [0,1]:
   m,r=machine(labels['d0_gate'],v0=orig);edit(m);end=run(m,[D0_TRUE,D0_FALSE])
@@ -41,7 +41,7 @@ for name,edit in [
   cases.append(name)
 # Original calculation is substituted by a minimal model stub. This proves
 # callback ABI/call count/receipt behavior, NOT original game computation.
-for name,edit,expected in [('valid',lambda m:None,1),('bad entry',lambda m:m.put(OPERAND,4),0),('bad prefix',lambda m:m.put(PREFIX,4),0),('no admission',lambda m:m.put(STATE+44,0),0)]:
+for name,edit,expected in [('valid',lambda m:None,1),('bad entry',lambda m:m.put(OPERAND,4),0),('bad prefix',lambda m:m.put(PREFIX,4),0),('no admission',lambda m:m.put(STATE+ADMISSION,0),0)]:
  m,r=machine(labels['calculation'],phase=3,operand=CALC_OPERAND)
  edit(m);m.code.update({CALC:0x24026001,CALC+4:0x03e00008,CALC+8:0})
  assert run(m,[STOP])==STOP and m.get(STATE)==expected
@@ -49,5 +49,5 @@ for name,edit,expected in [('valid',lambda m:None,1),('bad entry',lambda m:m.put
  want=[0]+r[1:];want[2]=0x6001
  assert m.r==want,(name,m.r,want)
  cases.append('calculation '+name)
-report={'schema':'ex-uninstalled-control-synthetic-tests-v1','cases':len(cases),'passed':True,'sha256':hashlib.sha256(blob).hexdigest(),'bytes':len(blob),'media_changed':False,'game_runtime_verified':False,'input_issuer_implemented':False,'display_implemented':False}
+report={'schema':'ex-uninstalled-control-synthetic-tests-v1','cases':len(cases),'passed':True,'sha256':hashlib.sha256(blob).hexdigest(),'bytes':len(blob),'media_changed':False,'game_runtime_verified':False,'input_issuer_implemented':True,'gameplay_admission_implemented':False,'display_implemented':False}
 print(json.dumps(report,indent=2))
