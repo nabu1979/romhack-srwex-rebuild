@@ -46,6 +46,6 @@
     "boot_serial_and_revision": false,
     "emulator_runtime": false
   },
-  "note": "本人指示によりrepo整理まで。ファイル名からPS1版識別や媒体整合を断定しない。原ファイル・共有権限は変更しない。",
+  "note": "開始指示を受領。metadataを再照合したが作業容量不足により取得・CRC・内部識別は未実施。ファイル名からPS1版識別や媒体整合を断定しない。原ファイル・共有権限は変更しない。",
   "location": "本人のGoogle Drive：Projects / romhack-srwex-rebuild（private ID/URLはGitへ保存しない）"
 }
