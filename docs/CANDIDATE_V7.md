@@ -21,4 +21,4 @@ DuckStationのRAM 8 MiB設定で、旧ステートから復帰せず起動する
 
 ## 媒体と保存
 
-CHD 347250405 bytes、SHA256 `eccee594bdeb5b55dff31e5d0cc5d372d51fabbe72aad483fb34791989ba1448`。verify・両track再展開全byte一致・61sector逆復元原SHA・音声pregap150sector保全を確認。Drive uploadは先頭partが自動承認審査で拒否され保存未実施。本人の明示承認待ち。
+CHD 347250405 bytes、SHA256 `eccee594bdeb5b55dff31e5d0cc5d372d51fabbe72aad483fb34791989ba1448`。verify・両track再展開全byte一致・61sector逆復元原SHA・音声pregap150sector保全を確認。本人の明示承認（`1792925724.895919`）後、非公開agent-workへ保存。全6ファイルの全内容読戻しSHA256一致、ownerのみの権限を確認。共有権限は変更していない。

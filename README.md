@@ -4,7 +4,7 @@ PS1版『スーパーロボット大戦EX』のゲームシステムを維持し
 
 ## 現在地
 
-**2026-10-25：本人はv6で戦闘スキップが正常に機能したと報告（`1792925345.349249`）。本人の試した範囲に限り確認済み。続く残項目実装指示に従い、v6を保全してタイトル人物抑止・fade短縮・MAP開始の不変索引再利用を統合したv7を生成。診断OFF／索引ONを独立確認し、CHD verify・両track全byte再展開一致・逆復元まで完了。v7 Drive保存は先頭partの自動承認審査拒否で未実施、明示承認待ち。v7のゲーム実動は未確認。**
+**2026-10-25：本人はv6で戦闘スキップが正常に機能したと報告（`1792925345.349249`）。本人の試した範囲に限り確認済み。続く残項目実装指示に従い、v6を保全してタイトル人物抑止・fade短縮・MAP開始の不変索引再利用を統合したv7を生成。診断OFF／索引ONを独立確認し、CHD verify・両track全byte再展開一致・逆復元まで完了。v7は本人の明示承認後、非公開agent-workへ保存し、全6fileの全内容読戻しSHA256一致とownerのみの権限を確認。v7のゲーム実動は未確認。**
 
 作業容量を確保し、Driveの4分割入力を取得した。外側ZIP内の原ZIPと、その中のBIN 2本・CUEについて全CRCとSHA256を確認。原版BOOTは `SLPS_025.29`、volume IDは `SLPS_02529`。Track 1はMODE2/2352、Track 2はAUDIOである。
 
@@ -32,7 +32,7 @@ PS1版『スーパーロボット大戦EX』のゲームシステムを維持し
 
 SRW3の完成基準は `10b3cf948b99e16ca9bc5906ca429b4b3ecfc79a`。現行要件は最新main `10b012316b654532070ddff5b3f4336ddf877293` を再取得して照合した。本人が試した範囲で正常動作と戦闘スキップを確認した版を参照する。画像は元処理に戻し、音楽の不変raw読込み結果だけをキャッシュして元の低RAM宛先・SDK処理へ返す構成であり、画像常駐版や高RAM音声pointerの直接利用を採用基準にしない。EXの動作成功を意味しない。
 
-最新の統合内容は[v7候補](docs/CANDIDATE_V7.md)。配布済み正常基準は[v6試用候補](docs/CANDIDATE_V6.md)。[v5試用候補](docs/CANDIDATE_V5.md)は比較用に保全。診断経緯は[v3／v4診断候補](docs/DIAGNOSTIC_CANDIDATE.md)。比較基準の設定・修正は[v2試用候補](docs/CANDIDATE_V2.md)を参照。初回の内容と不具合は[v1記録](docs/INITIAL_CANDIDATE.md)として区別する。
+最新の統合内容は[v7候補](docs/CANDIDATE_V7.md)。配布済みの比較用正常基準は[v6試用候補](docs/CANDIDATE_V6.md)。[v5試用候補](docs/CANDIDATE_V5.md)は比較用に保全。診断経緯は[v3／v4診断候補](docs/DIAGNOSTIC_CANDIDATE.md)。比較基準の設定・修正は[v2試用候補](docs/CANDIDATE_V2.md)を参照。初回の内容と不具合は[v1記録](docs/INITIAL_CANDIDATE.md)として区別する。
 
 [残項目との統合ソース確認](docs/INTEGRATED_SOURCE_CHECKPOINT.md)はv5配布と区別する。
 

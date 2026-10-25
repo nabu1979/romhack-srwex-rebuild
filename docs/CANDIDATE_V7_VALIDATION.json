@@ -10,11 +10,12 @@
   "roundtrip_bytes": 579259968,
   "audio_pregap_sectors": 150,
   "runtime_verified": false,
-  "drive_uploaded": false,
+  "drive_uploaded": true,
   "integrated_title_character_fade_index": true,
   "source_commit": "8b40146e8ec458c3bd085fefeaf3a4c78266be5d",
   "schema": "ex-v7-media-verification",
   "all_tests_and_independent_static_review": true,
   "user_verified_baseline": "v6 only, limited to user tested range",
-  "drive_status": "upload_denied_pending_explicit_confirmation"
+  "drive_status": "private_owner_only_full_content_readback_verified",
+  "all_six_files_full_content_readback_verified": true
 }

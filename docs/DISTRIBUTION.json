@@ -1,38 +1,40 @@
 {
-  "schema": "ex-candidate-distribution-v6",
+  "schema": "ex-candidate-distribution-v7",
   "date": "2026-10-25",
-  "candidate": "v6-authenticated-script-lifetime",
+  "candidate": "v7-integrated-presentation-and-index",
   "status": "private_drive_saved_full_content_readback_verified",
   "folder": "Projects/romhack-srwex-rebuild/agent-work",
-  "candidate_chd_bytes": 347250493,
-  "candidate_chd_sha256": "864f1de403e6da1bf2af438d6f6b69df17b903513dbbe3232b025810d98cbbde",
+  "candidate_chd_bytes": 347250405,
+  "candidate_chd_sha256": "eccee594bdeb5b55dff31e5d0cc5d372d51fabbe72aad483fb34791989ba1448",
   "parts": [
     {
-      "name": "SRWEX_candidate_v6.zip.001",
+      "name": "SRWEX_candidate_v7.zip.001",
       "bytes": 104857600,
-      "sha256": "9baa76376e72d2e3dfbb063238a3b8bd78e32555160a55e181b35d17b9eb5a92"
+      "sha256": "a73527263273bf91735badb0e012f2a5582f28c1bf158597f33814eee2f541a7"
     },
     {
-      "name": "SRWEX_candidate_v6.zip.002",
+      "name": "SRWEX_candidate_v7.zip.002",
       "bytes": 104857600,
       "sha256": "0c41f579fe2a98fc69f73153b02cd2a8281854cf1d0ef343f82b8a5a4dfef38c"
     },
     {
-      "name": "SRWEX_candidate_v6.zip.003",
+      "name": "SRWEX_candidate_v7.zip.003",
       "bytes": 104857600,
       "sha256": "874351e07fcc4184fa97a861ba1167e2a9f36d74a00d82a98b51ad4a9be7a9f3"
     },
     {
-      "name": "SRWEX_candidate_v6.zip.004",
-      "bytes": 32677851,
-      "sha256": "1c6445e5f541ce97dab26dc1cd3f0d3aff8f145116aaee4e4d41d6b3198e2a73"
+      "name": "SRWEX_candidate_v7.zip.004",
+      "bytes": 32677763,
+      "sha256": "e25833e8607a791dba552771573743ac086f41486c7c91353baa0add69db0a51"
     }
   ],
-  "source_commit": "cb9544d2fa4fb0f5e1cd671af00d1bc697ae717c",
+  "source_commit": "8b40146e8ec458c3bd085fefeaf3a4c78266be5d",
   "all_six_files_full_content_readback_verified": true,
   "runtime_verified": false,
-  "diagnostics_retained": true,
-  "new_title_character_fade_index_included": false,
+  "diagnostics_retained": false,
+  "new_title_character_fade_index_included": true,
   "original_audio_and_pregap_preserved": true,
-  "previous_candidates_preserved": true
+  "previous_candidates_preserved": true,
+  "confirmed_baseline": "v6 user-tested scope only",
+  "private_owner_only": true
 }
