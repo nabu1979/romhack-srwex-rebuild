@@ -1,0 +1,20 @@
+{
+  "chd_bytes": 347250405,
+  "chd_sha256": "eccee594bdeb5b55dff31e5d0cc5d372d51fabbe72aad483fb34791989ba1448",
+  "chd_raw_overall_sha1_verified": true,
+  "roundtrip_tracks_byte_identical_to_candidate": true,
+  "changed_sectors": 61,
+  "reverse_original_track1_sha256": "8f4eee388ef4ef00848ad27990d11f60bc5cdfb4221571a49cbc083ac706a78c",
+  "audio_original_sha256": "2fbf5a94ffc8b475741529c4a95d580c937ca37db31db227e0d6c7a917a1e95f",
+  "roundtrip_bin_sha256": "b8f55ca626cc110f3b09b18a47e9f579481faf763fe30d678382871e407dc228",
+  "roundtrip_bytes": 579259968,
+  "audio_pregap_sectors": 150,
+  "runtime_verified": false,
+  "drive_uploaded": false,
+  "integrated_title_character_fade_index": true,
+  "source_commit": "8b40146e8ec458c3bd085fefeaf3a4c78266be5d",
+  "schema": "ex-v7-media-verification",
+  "all_tests_and_independent_static_review": true,
+  "user_verified_baseline": "v6 only, limited to user tested range",
+  "drive_status": "upload_denied_pending_explicit_confirmation"
+}

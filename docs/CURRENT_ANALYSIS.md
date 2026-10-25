@@ -86,3 +86,7 @@ v5追加ステートは同じB9拒否を保持し、元MAP一時領域は保存�
 ### v6媒体保存
 
 2026-10-25：CPU描画script寿命修正v6をCHD化。verify、両track再展開全byte一致、61sector逆復元原SHA、音声pregap保全、Drive全6file読戻し一致を確認。[v6候補](CANDIDATE_V6.md)。タイトル/fade/索引統合は含めない。本人のゲーム実動は未確認。
+
+### v7残項目統合
+
+本人v6正常報告を受け、title人物抑止・fade・索引を含む通常版v7を生成。診断OFF、索引との排他維持。34 hook/全領域/最終MAP認証/HP閉包と8テストを確認。CHD verify、両track再展開全byte一致、原版逆復元、音声pregap保全を確認。Drive先頭part保存は自動承認審査が拒否し、残partも未実行。保存明示承認待ち、v7実動未確認。
