@@ -47,5 +47,35 @@
     64
   ],
   "exact_title_delta_bytes": 6,
-  "runtime_verified": false
+  "runtime_verified": false,
+  "final_independent_review": {
+    "source_hash_count": 25,
+    "hook_count": 34,
+    "regions_nonoverlapping": 26,
+    "battle_components_reemitted_identical": 7,
+    "core_delta_only_map_crc_immediates": [
+      "0x802059A0",
+      "0x802059A4"
+    ],
+    "final_map_crc32": "907d00ed",
+    "hp_closure_preserved": true
+  },
+  "media": {
+    "chd_bytes": 347250405,
+    "chd_sha256": "7fa6c64b6e3b3adcfef099d812d98a8a5351779e41d56efaef87607e1568837f",
+    "chd_raw_overall_sha1_verified": true,
+    "roundtrip_tracks_byte_identical_to_candidate": true,
+    "changed_sectors": 61,
+    "reverse_original_track1_sha256": "8f4eee388ef4ef00848ad27990d11f60bc5cdfb4221571a49cbc083ac706a78c",
+    "audio_original_sha256": "2fbf5a94ffc8b475741529c4a95d580c937ca37db31db227e0d6c7a917a1e95f",
+    "roundtrip_bin_sha256": "076bba789f9048605b4bfcec6ea2f88f7501c8556b6f19cf0a710acfcb4b6bd4",
+    "roundtrip_bytes": 579259968,
+    "audio_pregap_sectors": 150,
+    "runtime_verified": false,
+    "drive_uploaded": true,
+    "title_exit_only_delta_from_v7": true,
+    "source_commit": "932ae9434025e255dcc5e6afe0d4b359d43d8163"
+  },
+  "drive_full_content_readback_verified": true,
+  "private_owner_only": true
 }

@@ -13,3 +13,7 @@ EX固有のMAP script終了暗化と直後のBOOT caller明化、各3byteを元V
 原入力4partと比較v7の4partをDriveから復元し、全hash・ZIP CRC・媒体/BOOT識別を再確認。v7 CORE/wrapper/MAPを再生成して旧hashと完全一致した。EX元MIPSによる分岐・phase reset・色・暗化明化端点、入口/cleanup保持を独立確認。新規エミュレータ導入・SRW2住所の流用はしていない。
 
 v8の実画面は未確認。v7の本人正常報告をv8の実動成功には転記しない。RAM 8 MiB設定のDuckStationで旧ステート復帰なしに起動する。通常ゲーム内セーブは可。
+
+## 媒体・配布
+
+`SRWEX_v8.chd` 347250405 bytes、SHA256 `7fa6c64b6e3b3adcfef099d812d98a8a5351779e41d56efaef87607e1568837f`。verify・両track再展開579259968B全byte一致・61sector逆復元原SHA・音声pregap150sector保全を確認。source commit `932ae9434025e255dcc5e6afe0d4b359d43d8163`。非公開EX/agent-workへ4分割ZIP・説明・manifestを保存し、全6file全内容読戻しSHA一致とownerのみの権限を確認した。
