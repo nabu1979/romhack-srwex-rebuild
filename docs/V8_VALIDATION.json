@@ -47,7 +47,7 @@
     64
   ],
   "exact_title_delta_bytes": 6,
-  "runtime_verified": false,
+  "runtime_verified": true,
   "final_independent_review": {
     "source_hash_count": 25,
     "hook_count": 34,
@@ -71,11 +71,19 @@
     "roundtrip_bin_sha256": "076bba789f9048605b4bfcec6ea2f88f7501c8556b6f19cf0a710acfcb4b6bd4",
     "roundtrip_bytes": 579259968,
     "audio_pregap_sectors": 150,
-    "runtime_verified": false,
+    "runtime_verified": true,
     "drive_uploaded": true,
     "title_exit_only_delta_from_v7": true,
     "source_commit": "932ae9434025e255dcc5e6afe0d4b359d43d8163"
   },
   "drive_full_content_readback_verified": true,
-  "private_owner_only": true
+  "private_owner_only": true,
+  "runtime_verification": {
+    "date": "2026-10-26",
+    "source": "user",
+    "thread": "1792895020.585919",
+    "message": "1792975736.163329",
+    "statement": "想定通り動作した",
+    "scope": "v8タイトル終了暗転除外について本人の試した範囲で正常確認。全MAP・全技能の網羅確認ではない。"
+  }
 }

@@ -30,15 +30,23 @@
   ],
   "source_commit": "932ae9434025e255dcc5e6afe0d4b359d43d8163",
   "all_six_files_full_content_readback_verified": true,
-  "runtime_verified": false,
+  "runtime_verified": true,
   "diagnostics_retained": false,
   "new_title_character_fade_index_included": true,
   "original_audio_and_pregap_preserved": true,
   "previous_candidates_preserved": true,
-  "confirmed_baseline": "v7 formally adopted, user-tested scope only; retained for comparison",
+  "confirmed_baseline": "v8 user-confirmed title-exit change, inherits adopted v7; v7 retained for comparison",
   "private_owner_only": true,
-  "release_status": "v8_additional_change_pending_user_runtime",
+  "release_status": "v8_adopted_current_completed_baseline_user_tested_scope",
   "actual_chd_name": "SRWEX_v8.chd",
   "formal_distribution_rename_completed": false,
-  "title_exit_no_blackout": true
+  "title_exit_no_blackout": true,
+  "runtime_verification": {
+    "date": "2026-10-26",
+    "source": "user",
+    "thread": "1792895020.585919",
+    "message": "1792975736.163329",
+    "statement": "想定通り動作した",
+    "scope": "v8タイトル終了暗転除外について本人の試した範囲で正常確認。全MAP・全技能の網羅確認ではない。"
+  }
 }
