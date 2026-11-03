@@ -1,0 +1,78 @@
+{
+  "schema": "srwex-f-style-v9-validation",
+  "status": "trial_candidate_not_runtime_accepted",
+  "baseline_commit": "d98798237766538fbad0701947e55977abba5800",
+  "f_reference_commit": "4ea695fbc72320b4b7bb39fed051ebc8bbd0a865",
+  "tests": {
+    "modules": 30,
+    "failed": 0,
+    "native_gpu_sdk": "stubbed",
+    "game_execution": false
+  },
+  "baseline": {
+    "v8_all_sectors_identical": true,
+    "changed_sectors": 61,
+    "core": "8882397663947f68644881e8352999b46e99b42f97da8464b2c3760e39c0096e"
+  },
+  "preservation": {
+    "changed_components": [
+      "battle_control",
+      "result_display",
+      "init_lifecycle"
+    ],
+    "control_only_changed_word": "80201308: same prepare call, relocated display entry",
+    "preserved_runtime_components": [
+      "battle_input",
+      "battle_commit",
+      "metadata_capture",
+      "music_pool",
+      "music_bridge",
+      "music_observer",
+      "music_init",
+      "map_index",
+      "prologue"
+    ],
+    "hooks_before": 34,
+    "hooks_after": 34,
+    "original_hook_site_set_unchanged": true,
+    "boot_patch_identical_to_v8": true,
+    "map_patch_identical_to_v8": true,
+    "core_bytes": 65536,
+    "display_bytes": 11192,
+    "runtime_verified": false
+  },
+  "media": {
+    "verify": true,
+    "full_track_readback": true,
+    "bytes": 579259968,
+    "original_audio_preserved": true,
+    "audio_pregap_sectors": 150,
+    "chd_bytes": 347250920,
+    "chd_sha256": "982d2d13a748a95bd37c8e673225a7cbb48f2abc29814d07efa8ed3df3b90071",
+    "runtime_verified": false
+  },
+  "parts": [
+    {
+      "name": "SRWEX_v9.zip.001",
+      "bytes": 104857600,
+      "sha256": "65b1957faedc2ffe2d881b741b71ea2ab7bd27d799282d5928968de315ef771e"
+    },
+    {
+      "name": "SRWEX_v9.zip.002",
+      "bytes": 104857600,
+      "sha256": "089d9268ad2be6c4ccf92ab0e721cb3085609f0eef5d845fb2f37033e0c65e9a"
+    },
+    {
+      "name": "SRWEX_v9.zip.003",
+      "bytes": 104857600,
+      "sha256": "4c286a9238adc1b03b630255484b1a5345cf86b3ca739f1f41d954b48b1c8d80"
+    },
+    {
+      "name": "SRWEX_v9.zip.004",
+      "bytes": 32678242,
+      "sha256": "0d2c2314f788fdfdb446312d7b89af93bec6f5a50ce3aed725672bd92ae20b73"
+    }
+  ],
+  "runtime_verified": false,
+  "user_accepted": false
+}

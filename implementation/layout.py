@@ -4,8 +4,7 @@ CODE = {
     'battle_commit': (0x80200000, 0x80200800),
     'battle_input': (0x80200800, 0x80201000),
     'battle_control': (0x80201000, 0x80202000),
-    'result_display': (0x80202000, 0x80204800),
-    'result_support': (0x80204800, 0x80205000),
+    'result_display': (0x80202000, 0x80205000),
     'metadata_capture': (0x80205000, 0x80206000),
     'prologue': (0x80206000, 0x80207000),
     'init_lifecycle': (0x80207000, 0x80208000),
@@ -22,7 +21,7 @@ DATA = {
     'music_generations': (0x80214100, 0x80214120),
     'battle_receipt': (0x80216000, 0x80216060),
     'display_receipt': (0x80216100, 0x80216200),
-    'display_state': (0x80217000, 0x80218400),
+    'display_state': (0x80217000, 0x80218500),
     'capture_state': (0x80219000, 0x80219100),
     'capture_payload': (0x80219100, 0x80219500),
     'index_state': (0x8021E000, 0x8021E100),
@@ -30,6 +29,7 @@ DATA = {
     'diagnostic_state': (0x8021F000, 0x8021F100),
     'diagnostic_metadata': (0x80220000, 0x80250000),
     'capture_script': (0x80250000, 0x80260000),
+    'display_gpu_packets': (0x80260000, 0x80261400),
     'music_raw_payload': (0x80300000, 0x80800000),
 }
 def validate():

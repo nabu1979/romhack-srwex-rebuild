@@ -6,7 +6,7 @@ from collections import defaultdict
 import hashlib,struct
 import native_cache as n, mips_model as m
 ROOT=Path(__file__).resolve().parents[2]
-boot=(ROOT/'private/original-identity/BOOT.bin').read_bytes()
+boot=Path(__import__('os').environ.get('SRWEX_BOOT', str(ROOT/'private/original-identity/BOOT.bin'))).read_bytes()
 assert hashlib.sha256(boot).hexdigest()=='9cdc5cd2a63540d62a8f9c2edaa837eea6e06fb30580777a989f393f1e106f7b'
 x=n.emit();END=0x8ffffff0;code=m.words(x['code'],n.BASE)
 for pc,old,new in x['patches']:assert struct.unpack_from('<I',boot,pc-0x80010000+2048)[0]==old

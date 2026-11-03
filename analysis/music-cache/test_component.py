@@ -7,7 +7,7 @@ from collections import defaultdict
 import chunk_bridge as b, shared_pool as p, mips_model as m, build_component as builder
 ROOT=Path(__file__).resolve().parents[2]
 BASE=builder.CODE;STATE=builder.STATE;GEN=builder.GEN;S=0x8014e3c0;JOB=0x8014e1b0;WORK=0x80148c60;END=0x8ffffff0
-raw=(ROOT/'private/original-identity/BOOT.bin').read_bytes()
+raw=Path(__import__('os').environ.get('SRWEX_BOOT', str(ROOT/'private/original-identity/BOOT.bin'))).read_bytes()
 parts,manifest,po,br=builder.emit(raw)
 code={}
 for name,base,blob in parts:code.update(m.words(blob,base))
@@ -116,4 +116,4 @@ j=first(0x70000,2048);assert j<8 and c.get(STATE+76)==1
 complete(j,29);before=read_calls
 assert first(500,4000)<8 and read_calls==before+1
 report=dict(status='PASS',bridge_bytes=len(br['code']),actual_first_and_subsequent_caller=True,actual_allocator_and_generation_observer=True,actual_original_completion_count_once=True,A_B_A_read_calls=2,sector_padding_exact=True,original_low_RAM_fields_and_callee_saved_preserved=True,incomplete_and_stale_no_publish=True,unsupported_original_read=True,original_SDK_copy_open_close_poll_unmodified=True,queued_read_not_overtaken=True,SDK_busy_and_destination_wrap_fallback=True,actual_caller_differential_sound_fields_equal=True,generation_overflow_disables_cache=True,game_execution=False,CD_DMA_SPU_execution=False,original_payload='synthetic only',source_scope='actual private caller/allocator/completion; no audio validation')
-print(json.dumps(report,indent=2));(ROOT/'private/music-MODEL_RESULT.json').write_text(json.dumps(report,indent=2)+'\n')
+print(json.dumps(report,indent=2));None # Test report is printed; keep repository free of private test artifacts.
