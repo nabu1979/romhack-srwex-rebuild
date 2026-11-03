@@ -1,5 +1,7 @@
 # EX MAP-start EFFECT index reuse — isolated ownership candidate
 
+部品単位の調査・契約・試験記録。初期の「candidate／未組込み／未確認」は当時または単体出力の範囲を指す。現統合版の仕様・配布・受入は[研究索引](../../docs/RESEARCH_INDEX.md)を参照。
+
 A **native MIPS candidate is implemented but not integrated** in this component
 task. `native_cache.py` and `test_native.py` are the current candidate. `contract.py`
 and `test_contract.py` retain the earlier isolated ownership model.

@@ -4,14 +4,14 @@
 
 ## 現在の対象
 
-次回用plannerの内部BOOT名は `SRWEXMOD.EXE`（ローカルbuild artifact名は `WRAP.EXE` のまま）。既配布v1は旧内部名 `WRAP.EXE` であり、このsource変更だけで更新済みとは扱わない。外側CHD名は従来形式を維持する。
+現行plannerの内部BOOT名は `SRWEXMOD.EXE`（ローカルbuild artifact名は `WRAP.EXE` のまま）。既配布v1は旧内部名 `WRAP.EXE` であり、このsource変更だけで更新済みとは扱わない。外側CHD名は従来形式を維持する。
 
 新領域はSRWEXMOD.EXE `232484..232502`、SKIP.BIN `232503..232534`。元の最終data sector `232633` はparity例外があるため、そのまま保持する。既存ファイルのLBA、Track2音声、CUEとその他raw sectorは保全する。
 
 - root新2項目、SYSTEMのBOOT名、wrapper/core。
 - 任意のプロローグ・ナレーション分岐変更（`--narration`）。既存dry planは57sector。
 - 任意のEX専用タイトル変更（`--stage-title`）。ナレーション込みの既存dry planは60sector。タイトル付きwrapperのBOOT hashと`TITLE_BOOT.bin`、`TITLE_MAP_EFF.bin`を再照合する。元BOOT不変との旧説明はこのオプションには当てはまらない。
-- 任意の限定MAP兵器演出分岐変更（`--map-cutin`）。原本→任意タイトル変更→cut-in recipeの順で再生成し、BUILDのrecipe/最終hashと`TARGET_MAP_EFF.bin`を照合する。`TITLE_MAP_EFF.bin`は従来どおりタイトル変更だけの中間物。MAP_EFFを53826→53859 bytesへ33 bytes拡張するが元27sector（55296 bytes）内に収める。原末尾paddingが全0であることを必須とし、EXディレクトリの当該recordの長さ2endian欄だけ変更、LBAや他recordを保全する。変化sectorは実際の差分から算出し、固定数を仮定しない。
+- 任意の限定MAP兵器演出分岐変更（`--map-cutin`）。原本→任意タイトル変更→cut-in recipeの順で再生成し、BUILDのrecipe/最終hashと`TARGET_MAP_EFF.bin`を照合する。`TITLE_MAP_EFF.bin`は従来どおりタイトル変更だけの中間物。現行cut-in recipeは元準備・cleanupを保持した3byte変更で、MAP_EFFは53826 bytesのまま。v1の33byte追加とは区別する。writerは同一割当内appendも検査できるが、現行recipeが拡張を必要とする意味ではない。変化sectorは実際の差分から算出し、固定数を仮定しない。
 - root空き566 bytes。原媒体dry planは限定されたディレクトリ・対象ファイル・新領域を確認したもので、全data sectorのparity正常を主張しない。
 
 現在の統合coreには限定判定による戦闘スキップとHP表示を組み込んだ。MAP兵器cut-inは下記の限定recipeを選択できるが、writerの対応だけで媒体への組込み済みとは扱わない。このwriterの追加だけで実装・実機確認済みとはしない。EXタイトルの静的範囲・未確認事項は`../../analysis/presentation/STAGE_TITLE.md`を参照。
@@ -37,4 +37,4 @@
 - 負例9件：既存出力、plan hash不一致、symlink出力/入力/親、原本不一致、sector hash不一致・余分sector、書込み後の改変。
 - 合成end-to-end試験ではplannerと原本identity定数をfixture用にmockする。production CLIにidentity overrideはない。実ゲーム媒体は開かない。
 
-実媒体の現在地は `../../docs/CURRENT_ANALYSIS.md` を参照。新ソフト導入は行わず、既存の承認済みchdmanを媒体変換に使用する。
+現行のflagsと再現順序は[再現・検証](../../docs/BUILD_AND_VERIFY.md)、実媒体の記録は[研究索引](../../docs/RESEARCH_INDEX.md)を参照。新ソフト導入は行わず、既存の承認済みchdmanを媒体変換に使用する。

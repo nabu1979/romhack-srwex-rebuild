@@ -1,5 +1,7 @@
 # EX bootstrap（未媒体組込み）
 
+部品単位の調査・契約・試験記録。初期の「candidate／未組込み／未確認」は当時または単体出力の範囲を指す。現統合版の仕様・配布・受入は[研究索引](../../docs/RESEARCH_INDEX.md)を参照。
+
 SRW3完成commit `10b3cf948b99e16ca9bc5906ca429b4b3ecfc79a` の自作 `analysis/ps1-ui/resident-chunk-loader/media/resident_loader.py` と同テスト、`opening-telop/native-fastforward-review/mips_model.py` をEX専用に複製した。元SRW3ファイルは変更しない。
 
 EX原版BOOTのSHA256・entry/load/size/stackに限定。元targetは `80010000..80134000`、bootstrap staging/codeは `801E0000..801E9000` で非重複。PS-X EXEの元stack `801FFFF0` をwrapperヘッダにも設定し、元の入口へ戻す。コードにはROM・素材を含めない。

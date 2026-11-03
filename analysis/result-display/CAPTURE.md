@@ -1,5 +1,7 @@
 # EX natural HP metadata capture contract
 
+部品単位の調査・契約・試験記録。初期の「candidate／未組込み／未確認」は当時または単体出力の範囲を指す。現統合版の仕様・配布・受入は[研究索引](../../docs/RESEARCH_INDEX.md)を参照。
+
 Current v6 additionally retains a full authenticated CPU script snapshot at80250000, with a separate render base/epoch. SOURCE_BASE+36 remains the original lowRAM discovery address. Natural capture checks original fullCRC before/after copy and private fullCRC before atomic publication; public display validators accept only the exact reserved private base and matching epoch. Original staging RAM may be reused afterward. This is CPU script data, not image/SDK destination relocation.
 
 Prior v5 repair: descriptor bank3 start0, not bank0, is authenticated. Natural POST captures the original 782 bytes plus zero-display rows1..4 (56 bytes), total838. All21 required descriptor +12 chain fields must be zero; unrecognized chains fall back. Exact pointers, registered extent and capacity are checked before publication. The pre-v5 host contract below is historical and is not the current runtime authority. See `capture_component.py` and `../../docs/SKIP_RUNTIME_FINDINGS.md`.

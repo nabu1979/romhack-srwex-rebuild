@@ -1,4 +1,4 @@
-> v9試用後にGPU DMA配置の不適合を確認。[v10修正候補](DMA_PACKET_V10.md)を参照。この文書の専用GPU領域はv9時点の設計。
+> 旧v9の仕様・比較証拠。F表示仕様は現v10へ継承し、GPU配置は[v10受入済み修正](DMA_PACKET_V10.md)で置換した。本文の専用GPU領域・試用待ちはv9時点の記録。
 
 # EX F方式統一 v9 試用候補
 
@@ -35,4 +35,4 @@ v8のプロローグ、タイトル（人物/終了暗転除外含む）、限�
 
 ## 保存結果
 
-2026-11-03、[v9配布フォルダ](https://drive.google.com/drive/folders/179OUUYtzI-E9FeqHU0LwejBtwShWEb-p)へ11fileを保存し全内容を読戻した。4part結合ZIPのCRC・CHD hash、source ZIPのCRC・全本文を確認。全fileはowner-only。ID・hashは[DISTRIBUTION.json](DISTRIBUTION.json)に記録。ソースsnapshotはcommit `9480871575a188d700321dbb4128054654ac0df6`。配布リンクだけの後続追記はsource ZIPへ混在させない。旧v8は保持し、v9の実動と受入は未確認。
+2026-11-03、[v9配布フォルダ](https://drive.google.com/drive/folders/179OUUYtzI-E9FeqHU0LwejBtwShWEb-p)へ11fileを保存し全内容を読戻した。4part結合ZIPのCRC・CHD hash、source ZIPのCRC・全本文を確認。全fileはowner-only。ID・hashは[DISTRIBUTION_V9.json](DISTRIBUTION_V9.json)に記録。ソースsnapshotはcommit `9480871575a188d700321dbb4128054654ac0df6`。配布リンクだけの後続追記はsource ZIPへ混在させない。旧v8は保持し、v9の実動と受入は未確認。

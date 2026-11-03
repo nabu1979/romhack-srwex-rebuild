@@ -1,5 +1,7 @@
 # EX title fade: unintegrated source candidate
 
+部品単位の調査・契約・試験記録。初期の「candidate／未組込み／未確認」は当時または単体出力の範囲を指す。現統合版の仕様・配布・受入は[研究索引](../../docs/RESEARCH_INDEX.md)を参照。
+
 This is a bounded feasibility result, not part of the generated media. EX has no English title according to the user; English removal is not a task. Conversation-window changes are excluded.
 
 ## Proven native operation

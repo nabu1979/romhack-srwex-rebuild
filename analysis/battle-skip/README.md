@@ -1,5 +1,7 @@
 # EX battle-skip control candidate (uninstalled)
 
+部品単位の調査・契約・試験記録。初期の「candidate／未組込み／未確認」は当時または単体出力の範囲を指す。現統合版の仕様・配布・受入は[研究索引](../../docs/RESEARCH_INDEX.md)を参照。
+
 This source emits only native input issuers, a calculation receipt wrapper and a D0 branch gate for
 EX original BOOT SHA-256
 `9cdc5cd2a63540d62a8f9c2edaa837eea6e06fb30580777a989f393f1e106f7b`.

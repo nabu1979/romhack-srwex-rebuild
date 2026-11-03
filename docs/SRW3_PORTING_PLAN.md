@@ -1,4 +1,4 @@
-# SRW3からの適用計画
+# SRW3から引き継いだ原則と出典
 
 ## 参照基準
 
@@ -10,7 +10,7 @@
 - [再現・EX移植手順](https://github.com/nabu1979/romhack-srw3-rebuild/blob/10b3cf948b99e16ca9bc5906ca429b4b3ecfc79a/analysis/ps1-ui/battle-skip/chd-native-resumption/PORTING_PROCEDURE.md)
 - [戦闘関連I/O設計](https://github.com/nabu1979/romhack-srw3-rebuild/blob/10b3cf948b99e16ca9bc5906ca429b4b3ecfc79a/analysis/ps1-ui/expanded-ram-cache/BATTLE_IO_REVIEW.md)
 
-参照資料の旧「EXへ並行着手しない」はSRW3側の当時の工程条件。EXの現在の許可範囲は[現行範囲](../requirements/CURRENT_SCOPE.md)に従い、最新の本人開始指示に基づき原版調査から進める。参照資料に過去の未検証表現が残る場合は、後日の具体的な本人確認記録と区別する。
+EXの現完成基準は[v10](DMA_PACKET_V10.md)。本書は移植元の出典と再利用する原則を残す資料であり、現況や未着手の工程表ではない。SRW3の検証結果をEXの成功証拠へ転記しない。2026-10-25にはSRW3 main `10b012316b654532070ddff5b3f4336ddf877293` のREADME・要件とも照合した。
 
 ## 再利用する原則
 
@@ -30,7 +30,7 @@
 
 **SRW3のアドレス、opcode意味、hash、script番号、5 MiB poolや64 KiB coreの配置を、そのままEXへコピーしない。** 容量・配置・hook集合はEX側を調べて決める。
 
-## 実施工程
+## 再現に残す工程原則
 
 1. 4分割入力を順序照合して取得・hash固定。結合ZIPのCRC、媒体内部・BOOT・版・trackを確認する。
 2. EX原版の同条件の表示/操作を基準に、対象プロローグ・ステージ開始・戦闘制御と頻出I/Oを調べる。
@@ -39,7 +39,7 @@
 5. sector/LBA/EDC/ECC/track構成を保全して別CHD生成。限定差分、逆復元、verify、再抽出byte一致を確認する。
 6. 再現手順、source commit、工具版、入力/出力hash、対応/未対応/未確認を一緒に固定する。実動確認結果は取得した範囲のみ記録する。
 
-本人の開始許可を受けた工程表。第1段階の取得・全ZIP CRC・BOOT識別まで完了。現在はEX原版の制御・配置を調べる段階。実動・変更済みとはしない。
+実際のコマンドと現行flagsは[再現・検証](BUILD_AND_VERIFY.md)、採否と原因は[研究結論](CURRENT_ANALYSIS.md)を参照。
 
 ## SRW3の証拠と限界
 
