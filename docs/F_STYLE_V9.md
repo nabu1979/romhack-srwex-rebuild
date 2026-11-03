@@ -30,3 +30,7 @@ v8のプロローグ、タイトル（人物/終了暗転除外含む）、限�
 ## 試用確認
 
 8 MiB RAM対応DuckStationでCHDを選び、旧ステートではなくcold bootする。通常のゲーム内セーブは利用可。自軍通常/移動後攻撃、敵反撃/防御/回避、命中/MISS/0/撃破、両側結果、通常→skip→通常、取消・再選択・連続戦闘を確認する。Fと同じ見え方・操作を実画面で確認するまでは完成としない。v8へ戻せるよう既存配布物を残す。
+
+## 保存結果
+
+2026-11-03、[v9配布フォルダ](https://drive.google.com/drive/folders/179OUUYtzI-E9FeqHU0LwejBtwShWEb-p)へ11fileを保存し全内容を読戻した。4part結合ZIPのCRC・CHD hash、source ZIPのCRC・全本文を確認。全fileはowner-only。ID・hashは[DISTRIBUTION.json](DISTRIBUTION.json)に記録。ソースsnapshotはcommit `9480871575a188d700321dbb4128054654ac0df6`。配布リンクだけの後続追記はsource ZIPへ混在させない。旧v8は保持し、v9の実動と受入は未確認。

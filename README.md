@@ -4,7 +4,7 @@ PS1版『スーパーロボット大戦EX』のゲームシステムを維持し
 
 ## 現在地
 
-2026-11-03：[F方式統一v9試用候補](docs/F_STYLE_V9.md)を実装・検証中。MISSと命中0、数字/ゲージの外観・同期をFに揃える。EXのBGM準備は既に最終確認前であり、順序は維持する。v8は受入済み完成基準として保持し、v9の実画面・本人受入は未確認。
+2026-11-03：[F方式統一v9試用候補](docs/F_STYLE_V9.md)を実装し、静的・媒体検証を完了。MISSと命中0、数字/ゲージの外観・同期をFに揃える。EXのBGM準備は既に最終確認前であり、順序は維持する。v8は受入済み完成基準として保持し、v9の実画面・本人受入は未確認。
 
 2026-10-26：[v8追加改修](docs/RELEASE_V8.md)としてタイトル終了時の暗転だけを除く処理を実装。原MIPS・独立静的確認、CHD verify・全track再展開一致・逆復元を完了。非公開agent-workへ保存し全6file全内容読戻し一致・ownerのみを確認。本人はv8について「想定通り動作した」と報告（`1792975736.163329`）。タイトル終了暗転除外を本人の試した範囲で確認済みとし、v7正式採用内容を引き継ぐv8を現完成基準とする。v7比較媒体は保持し、全MAP・全技能の網羅確認とはしない。
 
@@ -39,6 +39,18 @@ SRW3の完成基準は `10b3cf948b99e16ca9bc5906ca429b4b3ecfc79a`。現行要件
 現在の完成基準は[v8追加改修](docs/RELEASE_V8.md)。引き継いだ統合内容は[v7正式採用内容](docs/CANDIDATE_V7.md)。配布済みの比較用正常基準は[v6試用候補](docs/CANDIDATE_V6.md)。[v5試用候補](docs/CANDIDATE_V5.md)は比較用に保全。診断経緯は[v3／v4診断候補](docs/DIAGNOSTIC_CANDIDATE.md)。比較基準の設定・修正は[v2試用候補](docs/CANDIDATE_V2.md)を参照。初回の内容と不具合は[v1記録](docs/INITIAL_CANDIDATE.md)として区別する。
 
 [残項目との統合ソース確認](docs/INTEGRATED_SOURCE_CHECKPOINT.md)はv5配布と区別する。
+
+## v9試用配布
+
+[保存フォルダ](https://drive.google.com/drive/folders/179OUUYtzI-E9FeqHU0LwejBtwShWEb-p)（Drive ID `179OUUYtzI-E9FeqHU0LwejBtwShWEb-p`）。ソース保存commit `9480871575a188d700321dbb4128054654ac0df6`。11file全内容の読戻しhash、source ZIP全本文、4part結合ZIP CRCとCHD hashを確認済み。本人受入は未確認。
+
+- [SRWEX_v9.zip.001](https://drive.google.com/file/d/1yjwmfXrJRbQe6G5bvRkAxPvOV0aJ5ZtY/view?usp=drivesdk)
+- [SRWEX_v9.zip.002](https://drive.google.com/file/d/1_e7WaJlpgiZYkH3vS_orK4XPd9a2X4ci/view?usp=drivesdk)
+- [SRWEX_v9.zip.003](https://drive.google.com/file/d/1L_SPLHZ1BoaHGIiHslPjZwGsdddMBDUy/view?usp=drivesdk)
+- [SRWEX_v9.zip.004](https://drive.google.com/file/d/16nrnLu7no9NzvEF-oCIEat_fPe_u8nyi/view?usp=drivesdk)
+- [SRWEX_v9_source.zip](https://drive.google.com/file/d/1JGLZV-FUKh-h8swdBLAAFYbwpFpVLRYe/view?usp=drivesdk)
+
+[配布記録と全file ID](docs/DISTRIBUTION.json)。source ZIPは上記source commit時点で、後続の配布リンク追記は含まない。旧v8およびowner-only共有範囲を維持する。
 
 ## 保存方針
 

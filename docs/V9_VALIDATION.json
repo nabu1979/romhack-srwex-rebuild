@@ -74,5 +74,12 @@
     }
   ],
   "runtime_verified": false,
-  "user_accepted": false
+  "user_accepted": false,
+  "distribution": {
+    "folder_id": "179OUUYtzI-E9FeqHU0LwejBtwShWEb-p",
+    "folder_url": "https://drive.google.com/drive/folders/179OUUYtzI-E9FeqHU0LwejBtwShWEb-p",
+    "all_11_files_full_readback_verified": true,
+    "private_owner_only": true,
+    "source_commit": "9480871575a188d700321dbb4128054654ac0df6"
+  }
 }

@@ -1,0 +1,52 @@
+{
+  "schema": "ex-distribution-v8",
+  "date": "2026-10-26",
+  "candidate": "v8-title-exit-no-blackout",
+  "status": "private_drive_saved_full_content_readback_verified",
+  "folder": "Projects/romhack-srwex-rebuild/agent-work",
+  "candidate_chd_bytes": 347250405,
+  "candidate_chd_sha256": "7fa6c64b6e3b3adcfef099d812d98a8a5351779e41d56efaef87607e1568837f",
+  "parts": [
+    {
+      "name": "SRWEX_v8.zip.001",
+      "bytes": 104857600,
+      "sha256": "c18aa30635c8bd2db043164f61da0330985bd4e684a7a5ae0acb8cf031e4def9"
+    },
+    {
+      "name": "SRWEX_v8.zip.002",
+      "bytes": 104857600,
+      "sha256": "089d9268ad2be6c4ccf92ab0e721cb3085609f0eef5d845fb2f37033e0c65e9a"
+    },
+    {
+      "name": "SRWEX_v8.zip.003",
+      "bytes": 104857600,
+      "sha256": "4c286a9238adc1b03b630255484b1a5345cf86b3ca739f1f41d954b48b1c8d80"
+    },
+    {
+      "name": "SRWEX_v8.zip.004",
+      "bytes": 32677727,
+      "sha256": "95c839d98b77b1eebf0735593424fec37617eb4a6310a7893c6df57055dfb584"
+    }
+  ],
+  "source_commit": "932ae9434025e255dcc5e6afe0d4b359d43d8163",
+  "all_six_files_full_content_readback_verified": true,
+  "runtime_verified": true,
+  "diagnostics_retained": false,
+  "new_title_character_fade_index_included": true,
+  "original_audio_and_pregap_preserved": true,
+  "previous_candidates_preserved": true,
+  "confirmed_baseline": "v8 user-confirmed title-exit change, inherits adopted v7; v7 retained for comparison",
+  "private_owner_only": true,
+  "release_status": "v8_adopted_current_completed_baseline_user_tested_scope",
+  "actual_chd_name": "SRWEX_v8.chd",
+  "formal_distribution_rename_completed": false,
+  "title_exit_no_blackout": true,
+  "runtime_verification": {
+    "date": "2026-10-26",
+    "source": "user",
+    "thread": "1792895020.585919",
+    "message": "1792975736.163329",
+    "statement": "想定通り動作した",
+    "scope": "v8タイトル終了暗転除外について本人の試した範囲で正常確認。全MAP・全技能の網羅確認ではない。"
+  }
+}
