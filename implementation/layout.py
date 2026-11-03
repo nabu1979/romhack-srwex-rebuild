@@ -29,7 +29,7 @@ DATA = {
     'diagnostic_state': (0x8021F000, 0x8021F100),
     'diagnostic_metadata': (0x80220000, 0x80250000),
     'capture_script': (0x80250000, 0x80260000),
-    'display_gpu_packets': (0x80260000, 0x80261400),
+    'display_packet_backup': (0x80260000, 0x80261400),
     'music_raw_payload': (0x80300000, 0x80800000),
 }
 def validate():

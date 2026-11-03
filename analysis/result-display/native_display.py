@@ -11,7 +11,8 @@ P=Path(__file__).resolve().parents[1]/'music-cache/assembler.py'
 s=importlib.util.spec_from_file_location('ex_display_assembler',P);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
 STATE_BYTES=5376
 EXTRA_DESC=4900; DESC_BYTES=644
-GPU_PACKETS=(0x80260000,0x80260a00); GPU_BYTES=5120
+GPU_PACKETS=(0x80190a1c,0x8019001c); GPU_BYTES=5120
+GPU_BACKUP=(0x80260000,0x80260a00)  # CPU-only copies; never submitted to DMA
 DRAW_SYNC=0x800fe7c4
 MISS_SCRIPT=bytes((0xfb,0,1,0xbf,3,0xc0,0xb5,0xc3,45,0xf5,0x80,0xff))
 
@@ -106,6 +107,7 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  readabs('t1',0x80153c4c);constcheck('t1',0x8005511c,'fault')
  readabs('t1',0x8014b270);constcheck('t1',0x8018661c,'fault')
  readabs('t1',0x8014b262,2);constcheck('t1',64,'fault')
+ readabs('t1',0x8014b264,2);constcheck('t1',64,'fault')
  for off,value in [(0,GPU_PACKETS[0]),(4,GPU_PACKETS[1])]:
   readabs('t1',0x8014b274+off);constcheck('t1',value,'fault')
  call('scan');# v0 live; v1 observed gauge/number/zero mask
@@ -120,6 +122,12 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  for off in range(0,16,4):ld('t1',off,'t0');ld('t2',off,'t3');ne('t1','t2','reject')
  ld('t1',24,'s1');eq('t1','zero','miss_only')
  call('preflight');eq('v0','zero','reject')
+ # Native packets stay inside the game's 2MiB DMA window.
+ # Quiesce old GPU reads before borrowing their bytes, then recheck ownership.
+ a.li('a0',0);call(DRAW_SYNC);ne('v0','zero','reject')
+ call(bank_valid);eq('v0','zero','reject')
+ call('identity');eq('v0','zero','reject')
+ call('preflight');eq('v0','zero','reject')
  for j in range(2):
   ld('t0',8+j*12,'s1');ld('t1',0x16,'t0',2);ld('t2',4+j*12,'s1',2);ne('t1','t2','reject')
  ld('t1',24,'s1');mask('t1',3);eq('t1','zero','reject');st('t1',MASK,'s0');ld('t1',28,'s1');st('t1',RECOVERY,'s0')
@@ -131,7 +139,7 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  copy(state_base+META,0x8018ee02,238);copy(state_base+META+238,0x8018d4dc,544);copy(state_base+META+782,0x8019e000,544)
  a.li('a0',0);call('lease_globals');off=sum(n for _,n in LEASED)
  readabs('t1',0x8014b464);mask('t1',7);st('t1',GLOBALS+off,'s0')
- for off,value in [(0,GPU_PACKETS[0]),(4,GPU_PACKETS[1])]:setabs(0x8014b274+off,value)
+ for original,backup in zip(GPU_PACKETS,GPU_BACKUP):copy(backup,original,GPU_BYTES//2)
  copy(state_base+RESULTS,0x80134018,16)
  for j in range(2):
   a.add('a0','s0',4096+j*32);ld('a1',REQUEST+12*j+8,'s0');a.li('a2',30);call('copy')
@@ -170,6 +178,17 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  readabs('t1',0x80122758);constcheck('t1',0x80122718,'fault')
  readabs('t1',0x80122754);constcheck('t1',0x80100c98,'fault')
  a.li('a0',0);call(DRAW_SYNC);ne('v0','zero','fault')
+ call(roots_valid);eq('v0','zero','fault')
+ call('identity');eq('v0','zero','fault')
+ readabs('t1',0x8014b270);constcheck('t1',0x8018661c,'fault')
+ for addr in (0x8014b262,0x8014b264):
+  readabs('t1',addr,2);constcheck('t1',64,'fault')
+ call('scan');ne('v0','zero','fault')
+ readabs('t1',0x8014b668,1);ne('t1','zero','fault')
+ for off,value in [(0,GPU_PACKETS[0]),(4,GPU_PACKETS[1])]:
+  readabs('t1',0x8014b274+off);constcheck('t1',value,'fault')
+ readabs('t1',0x80153c4c);constcheck('t1',0x8005511c,'fault')
+ for original,backup in zip(GPU_PACKETS,GPU_BACKUP):copy(original,backup,GPU_BYTES//2)
  copy(0x8018661c,state_base+POOL,2560)
  copy(0x8014b468,state_base+QUEUE,512)
  a.li('a0',1);call('lease_globals');off=sum(n for _,n in LEASED)
@@ -384,7 +403,7 @@ def emit(code_base=CODE_BASE,state_base=STATE_BASE,payload_base=PAYLOAD_BASE,*,b
  a.label('global_spans')
  for addr,n in LEASED:a.emit(addr,'.word global address');a.emit(n,'.word global size')
  code=a.finish()
- spans=[(code_base,len(code)),(state_base,STATE_BYTES),(payload_base,838),(GPU_PACKETS[0],GPU_BYTES)]
+ spans=[(code_base,len(code)),(state_base,STATE_BYTES),(payload_base,838),(GPU_BACKUP[0],GPU_BYTES)]
  for i,(start,size) in enumerate(spans):
   if not (0x80200000<=start<start+size<=0x80800000):raise ValueError('8MiB expansion owner range')
   for old_start,old_size in spans[:i]:

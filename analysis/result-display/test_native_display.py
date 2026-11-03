@@ -57,7 +57,9 @@ def run(c,entry):
    c.put(ptr+12,256,2);c.put(ptr+14,256,2)
    c.pc=c.r[31];c.next_pc=c.pc+4
   elif c.pc==n.DRAW_SYNC:
-   c.sync_calls=getattr(c,'sync_calls',0)+1;c.r[2]=getattr(c,'sync_result',0);c.pc=c.r[31];c.next_pc=c.pc+4
+   c.sync_calls=getattr(c,'sync_calls',0)+1
+   if getattr(c,'sync_mutate',None):c.sync_mutate(c)
+   c.r[2]=getattr(c,'sync_result',0);c.pc=c.r[31];c.next_pc=c.pc+4
   elif c.pc in (BANK_VALID,ROOTS_VALID):
    c.r[2]=0 if getattr(c,'invalid_bank',False) else 1;c.pc=c.r[31];c.next_pc=c.pc+4
   elif c.pc in (0x80058fb4,0x80058af0,0x8005005c):

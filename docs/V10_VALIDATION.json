@@ -1,0 +1,100 @@
+{
+  "schema": "srwex-v10-dma-validation",
+  "baseline_commit": "081563a6496a8e4d6f99be0732ca311ca18ced04",
+  "status": "trial_not_runtime_accepted",
+  "tests": {
+    "modules": 30,
+    "failed": 0,
+    "native_gpu_sdk": "stubbed",
+    "game_execution": false
+  },
+  "core_sha256": "0c4d58fdfcac6d0319627d769ba129329b4c99bb29b7649a0c88b22c55332f50",
+  "preservation": {
+    "resident_v9_source_matches_saved_ram": true,
+    "components": [
+      {
+        "name": "pool",
+        "v9_exact_saved_ram": true,
+        "v10_changed": false
+      },
+      {
+        "name": "bridge",
+        "v9_exact_saved_ram": true,
+        "v10_changed": false
+      },
+      {
+        "name": "generation_observer",
+        "v9_exact_saved_ram": true,
+        "v10_changed": false
+      },
+      {
+        "name": "init",
+        "v9_exact_saved_ram": true,
+        "v10_changed": false
+      },
+      {
+        "name": "prologue",
+        "v9_exact_saved_ram": true,
+        "v10_changed": false
+      },
+      {
+        "name": "battle_input",
+        "v9_exact_saved_ram": true,
+        "v10_changed": false
+      },
+      {
+        "name": "battle_control",
+        "v9_exact_saved_ram": true,
+        "v10_changed": true
+      },
+      {
+        "name": "battle_commit",
+        "v9_exact_saved_ram": true,
+        "v10_changed": false
+      },
+      {
+        "name": "result_display",
+        "v9_exact_saved_ram": true,
+        "v10_changed": true
+      },
+      {
+        "name": "metadata_capture",
+        "v9_exact_saved_ram": true,
+        "v10_changed": false
+      },
+      {
+        "name": "init_lifecycle",
+        "v9_exact_saved_ram": true,
+        "v10_changed": false
+      },
+      {
+        "name": "map_index",
+        "v9_exact_saved_ram": true,
+        "v10_changed": false
+      }
+    ],
+    "control_only_change": "80201308 prepare entry relocation",
+    "hook_site_set_unchanged": true,
+    "hooks": 34,
+    "boot_and_map_patch_identical_to_v9": true,
+    "low_ram_gpu_banks": [
+      "80190A1C",
+      "8019001C"
+    ],
+    "bytes_each": 2560,
+    "high_ram_cpu_backup_only": true,
+    "display_bytes": 11616
+  },
+  "media": {
+    "chd_verify": true,
+    "full_tracks_reextracted_equal": true,
+    "bytes": 579259968,
+    "chd_bytes": 347251002,
+    "chd_sha256": "2291985a0651b3555d85339c626f5d3d8656ab094cd66950876d9c6e5ad0d69a",
+    "inverse_original_sha256": "8f4eee388ef4ef00848ad27990d11f60bc5cdfb4221571a49cbc083ac706a78c",
+    "originals_unchanged": true
+  },
+  "runtime_verified": false,
+  "user_accepted": false,
+  "trial_requires": "cold reboot then native game save; do not reload stopped v9 state"
+}
