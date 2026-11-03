@@ -1,0 +1,97 @@
+{
+  "schema": "ex-distribution-v9",
+  "date": "2026-11-03",
+  "status": "trial_candidate_saved_verified_runtime_pending",
+  "source_commit": "9480871575a188d700321dbb4128054654ac0df6",
+  "folder_id": "179OUUYtzI-E9FeqHU0LwejBtwShWEb-p",
+  "folder_url": "https://drive.google.com/drive/folders/179OUUYtzI-E9FeqHU0LwejBtwShWEb-p",
+  "files": [
+    {
+      "name": "FLOW_TESTS.json",
+      "bytes": 320,
+      "sha256": "476ed1ed256de1deeea5232b5627a69a153581b1b2c4e4b6c7773950d1de38b6",
+      "id": "1MkrUn_6rpnMqQcxfye_sACc6W3XNfC5V",
+      "url": "https://drive.google.com/file/d/1MkrUn_6rpnMqQcxfye_sACc6W3XNfC5V/view?usp=drivesdk"
+    },
+    {
+      "name": "F_DISPLAY_BASIS.json",
+      "bytes": 7072,
+      "sha256": "d211846d5e0098ea55a699a58b04a241478d30cc94737fe21c09d69784ac66e0",
+      "id": "1QqXSi3s9h1gwrzH9Dz59wtOLdXThvM-W",
+      "url": "https://drive.google.com/file/d/1QqXSi3s9h1gwrzH9Dz59wtOLdXThvM-W/view?usp=drivesdk"
+    },
+    {
+      "name": "MANIFEST.json",
+      "bytes": 3043,
+      "sha256": "6edcde01e81aaed1b45f75981b7ebfc5178c80b1495e4b558c195fc3f63d6b7a",
+      "id": "1o9FOmIPnlcwjXL9cXjBJAz_hTc-YRmEK",
+      "url": "https://drive.google.com/file/d/1o9FOmIPnlcwjXL9cXjBJAz_hTc-YRmEK/view?usp=drivesdk"
+    },
+    {
+      "name": "PRESERVATION.json",
+      "bytes": 641,
+      "sha256": "5a9e5fd98a5e23a075ebc6a8ce2e434f9eb5ccad33e7e2e3faa8c29484bcf8e3",
+      "id": "16kKWKaFB5YAy7mAMCSHHM8AFxLpU7uNA",
+      "url": "https://drive.google.com/file/d/16kKWKaFB5YAy7mAMCSHHM8AFxLpU7uNA/view?usp=drivesdk"
+    },
+    {
+      "name": "README_まず読む.txt",
+      "bytes": 1986,
+      "sha256": "a4f8a4c9af6e108ca038858b43d30f571b1614ecacdc33c61bfdbe473d475dc3",
+      "id": "1d0MMjF8mhMUEE-ZUgkrWpNtM5ahJDVwY",
+      "url": "https://drive.google.com/file/d/1d0MMjF8mhMUEE-ZUgkrWpNtM5ahJDVwY/view?usp=drivesdk"
+    },
+    {
+      "name": "SRWEX_v9.zip.001",
+      "bytes": 104857600,
+      "sha256": "65b1957faedc2ffe2d881b741b71ea2ab7bd27d799282d5928968de315ef771e",
+      "id": "1yjwmfXrJRbQe6G5bvRkAxPvOV0aJ5ZtY",
+      "url": "https://drive.google.com/file/d/1yjwmfXrJRbQe6G5bvRkAxPvOV0aJ5ZtY/view?usp=drivesdk"
+    },
+    {
+      "name": "SRWEX_v9.zip.002",
+      "bytes": 104857600,
+      "sha256": "089d9268ad2be6c4ccf92ab0e721cb3085609f0eef5d845fb2f37033e0c65e9a",
+      "id": "1_e7WaJlpgiZYkH3vS_orK4XPd9a2X4ci",
+      "url": "https://drive.google.com/file/d/1_e7WaJlpgiZYkH3vS_orK4XPd9a2X4ci/view?usp=drivesdk"
+    },
+    {
+      "name": "SRWEX_v9.zip.003",
+      "bytes": 104857600,
+      "sha256": "4c286a9238adc1b03b630255484b1a5345cf86b3ca739f1f41d954b48b1c8d80",
+      "id": "1L_SPLHZ1BoaHGIiHslPjZwGsdddMBDUy",
+      "url": "https://drive.google.com/file/d/1L_SPLHZ1BoaHGIiHslPjZwGsdddMBDUy/view?usp=drivesdk"
+    },
+    {
+      "name": "SRWEX_v9.zip.004",
+      "bytes": 32678242,
+      "sha256": "0d2c2314f788fdfdb446312d7b89af93bec6f5a50ce3aed725672bd92ae20b73",
+      "id": "16nrnLu7no9NzvEF-oCIEat_fPe_u8nyi",
+      "url": "https://drive.google.com/file/d/16nrnLu7no9NzvEF-oCIEat_fPe_u8nyi/view?usp=drivesdk"
+    },
+    {
+      "name": "SRWEX_v9_source.zip",
+      "bytes": 254754,
+      "sha256": "02473f29b2e62525683f498753c2dba494934ff2129e304eb18bb5bd05570b6e",
+      "id": "1JGLZV-FUKh-h8swdBLAAFYbwpFpVLRYe",
+      "url": "https://drive.google.com/file/d/1JGLZV-FUKh-h8swdBLAAFYbwpFpVLRYe/view?usp=drivesdk"
+    },
+    {
+      "name": "TESTS.json",
+      "bytes": 17908,
+      "sha256": "0351441dbc68a3561fdd0920a700fc2ed916c6ffe9590190a147f456bed57089",
+      "id": "1IvTsdBzk1CMj9U3XAuXki-HGfvZlhS9_",
+      "url": "https://drive.google.com/file/d/1IvTsdBzk1CMj9U3XAuXki-HGfvZlhS9_/view?usp=drivesdk"
+    }
+  ],
+  "full_content_readback_verified": true,
+  "private_owner_only": true,
+  "joined_zip_crc_verified": true,
+  "source_zip_crc_and_all_bodies_verified": true,
+  "actual_chd_name": "SRWEX_v9.chd",
+  "chd_sha256": "982d2d13a748a95bd37c8e673225a7cbb48f2abc29814d07efa8ed3df3b90071",
+  "runtime_verified": false,
+  "user_accepted": false,
+  "confirmed_baseline": "v8; preserved in parent agent-work",
+  "previous_record": "DISTRIBUTION_V8.json"
+}

@@ -96,5 +96,16 @@
   },
   "runtime_verified": false,
   "user_accepted": false,
-  "trial_requires": "cold reboot then native game save; do not reload stopped v9 state"
+  "trial_requires": "cold reboot then native game save; do not reload stopped v9 state",
+  "distribution": {
+    "source_commit": "bd68c2e887a5190558c38504b0b6601ac1a6515c",
+    "folder_id": "1gSNzq11KGoivub3VIVqb4BhSs0QJ7zLv",
+    "folder_url": "https://drive.google.com/drive/folders/1gSNzq11KGoivub3VIVqb4BhSs0QJ7zLv",
+    "files": 9,
+    "all_file_full_readback_verified": true,
+    "joined_zip_crc_verified": true,
+    "chd_hash_verified": true,
+    "source_zip_all_114_bodies_verified": true,
+    "owner_only": true
+  }
 }

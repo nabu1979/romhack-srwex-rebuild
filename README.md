@@ -4,7 +4,7 @@ PS1版『スーパーロボット大戦EX』のゲームシステムを維持し
 
 ## 現在地
 
-2026-11-03：[v10 GPU DMA範囲修正候補](docs/DMA_PACKET_V10.md)を準備。v9で敵ターン停止の報告があり、拡張RAMへ移したGPU packetを原版の低RAMへ戻す。静的検証と試用結果を区別し、本人受入まではv8を完成基準として保持する。
+2026-11-03：[v10 GPU DMA範囲修正候補](docs/DMA_PACKET_V10.md)を配布。30試験・CHD verify・全track再展開一致・原版逆復元を確認。v9で敵ターン停止の報告があり、拡張RAMへ移したGPU packetを原版の低RAMへ戻す。静的検証と試用結果を区別し、本人受入まではv8を完成基準として保持する。
 
 2026-11-03：[F方式統一v9試用候補](docs/F_STYLE_V9.md)を実装し、静的・媒体検証を完了。MISSと命中0、数字/ゲージの外観・同期をFに揃える。EXのBGM準備は既に最終確認前であり、順序は維持する。v8は受入済み完成基準として保持し、v9の実画面・本人受入は未確認。
 
@@ -42,6 +42,18 @@ SRW3の完成基準は `10b3cf948b99e16ca9bc5906ca429b4b3ecfc79a`。現行要件
 
 [残項目との統合ソース確認](docs/INTEGRATED_SOURCE_CHECKPOINT.md)はv5配布と区別する。
 
+## v10試用配布
+
+[保存フォルダ](https://drive.google.com/drive/folders/1gSNzq11KGoivub3VIVqb4BhSs0QJ7zLv)（Drive ID `1gSNzq11KGoivub3VIVqb4BhSs0QJ7zLv`）。ソースcommit `bd68c2e887a5190558c38504b0b6601ac1a6515c`。9fileの全内容読戻しhash、4part結合ZIP CRC・CHD hash、source ZIP全114本文の一致を確認。本人の実画面確認・受入は未完了。旧v8/v9とowner-only共有を保持。
+
+- [SRWEX_v10_source.zip](https://drive.google.com/file/d/1UyedPjPfM7wPBVQu_XzSJWmlIszCqIMn/view?usp=drivesdk)
+- [SRWEX_v10.zip.001](https://drive.google.com/file/d/1NiDxxrCD9Lq3CmbGiu4goHDnk0XR4vUH/view?usp=drivesdk)
+- [SRWEX_v10.zip.002](https://drive.google.com/file/d/18AWOEb_u5Khs8rF_s02j3WXoftkuPJTG/view?usp=drivesdk)
+- [SRWEX_v10.zip.003](https://drive.google.com/file/d/1N-Wc1-KzOVSoM4dXg-Jkr_-oP2xem2eO/view?usp=drivesdk)
+- [SRWEX_v10.zip.004](https://drive.google.com/file/d/1kZTXIvmeq7IImniEzxe5gHsRM_kXgEmB/view?usp=drivesdk)
+
+再起動してv10 CHDを起動し、ゲーム内セーブから確認すること。停止時のv9ステートには古い常駐コードとDMAエラーが残るため、そのまま再読込みしない。[原因・修正・試用条件](docs/DMA_PACKET_V10.md)、[配布記録と全file ID](docs/DISTRIBUTION.json)。source ZIPはソースcommit時点であり、この後続の配布リンク追記は含まない。
+
 ## v9試用配布
 
 [保存フォルダ](https://drive.google.com/drive/folders/179OUUYtzI-E9FeqHU0LwejBtwShWEb-p)（Drive ID `179OUUYtzI-E9FeqHU0LwejBtwShWEb-p`）。ソース保存commit `9480871575a188d700321dbb4128054654ac0df6`。11file全内容の読戻しhash、source ZIP全本文、4part結合ZIP CRCとCHD hashを確認済み。本人受入は未確認。
@@ -52,7 +64,7 @@ SRW3の完成基準は `10b3cf948b99e16ca9bc5906ca429b4b3ecfc79a`。現行要件
 - [SRWEX_v9.zip.004](https://drive.google.com/file/d/16nrnLu7no9NzvEF-oCIEat_fPe_u8nyi/view?usp=drivesdk)
 - [SRWEX_v9_source.zip](https://drive.google.com/file/d/1JGLZV-FUKh-h8swdBLAAFYbwpFpVLRYe/view?usp=drivesdk)
 
-[配布記録と全file ID](docs/DISTRIBUTION.json)。source ZIPは上記source commit時点で、後続の配布リンク追記は含まない。旧v8およびowner-only共有範囲を維持する。
+[v9配布記録と全file ID](docs/DISTRIBUTION_V9.json)。source ZIPは上記source commit時点で、後続の配布リンク追記は含まない。旧v8およびowner-only共有範囲を維持する。
 
 ## 保存方針
 
