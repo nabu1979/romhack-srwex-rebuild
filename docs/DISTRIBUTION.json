@@ -1,7 +1,7 @@
 {
   "schema": "srwex-distribution-v10",
   "date": "2026-11-03",
-  "status": "trial_candidate_not_runtime_accepted",
+  "status": "user_accepted",
   "source_commit": "bd68c2e887a5190558c38504b0b6601ac1a6515c",
   "folder_id": "1gSNzq11KGoivub3VIVqb4BhSs0QJ7zLv",
   "folder_url": "https://drive.google.com/drive/folders/1gSNzq11KGoivub3VIVqb4BhSs0QJ7zLv",
@@ -77,10 +77,22 @@
   "source_body_count": 114,
   "actual_chd_name": "SRWEX_v10.chd",
   "chd_sha256": "2291985a0651b3555d85339c626f5d3d8656ab094cd66950876d9c6e5ad0d69a",
-  "runtime_verified": false,
-  "user_accepted": false,
-  "confirmed_baseline": "v8; v8/v9 retained in parent agent-work",
+  "runtime_verified": true,
+  "user_accepted": true,
+  "confirmed_baseline": "v10 user accepted; v8/v9 retained in parent agent-work",
   "previous_record": "DISTRIBUTION_V9.json",
   "source_zip_scope": "source commit; later distribution links excluded",
-  "trial_requires": "cold reboot then native game save, not stopped v9 state"
+  "trial_requires": "cold reboot then native game save, not stopped v9 state",
+  "runtime_verification_scope": "User-reported enemy-turn freeze fixed in tested scope; not exhaustive verification or agent gameplay execution.",
+  "user_acceptance": {
+    "date": "2026-11-03",
+    "source": "Slack",
+    "workspace_id": "T0C6DT4LJHH",
+    "channel_id": "D0CB4KXATJS",
+    "thread_id": "1792895020.585919",
+    "message_id": "1793691825.406799",
+    "user": "nabu1979",
+    "quote": "直っている。受領するのでrepo更新してね",
+    "scope": "本人の試した範囲で敵ターン停止の修正を確認し、v10を受領。全MAP・全技能・全戦闘条件の網羅検証とはしない。"
+  }
 }

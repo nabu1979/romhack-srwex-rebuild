@@ -4,11 +4,11 @@ PS1版『スーパーロボット大戦EX』のゲームシステムを維持し
 
 ## 現在地
 
-2026-11-03：[v10 GPU DMA範囲修正候補](docs/DMA_PACKET_V10.md)を配布。30試験・CHD verify・全track再展開一致・原版逆復元を確認。v9で敵ターン停止の報告があり、拡張RAMへ移したGPU packetを原版の低RAMへ戻す。静的検証と試用結果を区別し、本人受入まではv8を完成基準として保持する。
+2026-11-03：[v10 GPU DMA範囲修正](docs/DMA_PACKET_V10.md)を本人が「直っている。受領するのでrepo更新してね」と報告し受入（Slack `1793691825.406799`）。本人の試した範囲で敵ターン停止の修正を確認済みとし、v10を現完成基準とする。30試験・CHD verify・全track再展開一致・原版逆復元の検証記録を保持する。本人の実動報告と静的・媒体検証を区別し、全MAP・全技能・全戦闘条件の網羅確認とはしない。旧v8/v9は比較用に保全する。
 
 2026-11-03：[F方式統一v9試用候補](docs/F_STYLE_V9.md)を実装し、静的・媒体検証を完了。MISSと命中0、数字/ゲージの外観・同期をFに揃える。EXのBGM準備は既に最終確認前であり、順序は維持する。v8は受入済み完成基準として保持し、v9の実画面・本人受入は未確認。
 
-2026-10-26：[v8追加改修](docs/RELEASE_V8.md)としてタイトル終了時の暗転だけを除く処理を実装。原MIPS・独立静的確認、CHD verify・全track再展開一致・逆復元を完了。非公開agent-workへ保存し全6file全内容読戻し一致・ownerのみを確認。本人はv8について「想定通り動作した」と報告（`1792975736.163329`）。タイトル終了暗転除外を本人の試した範囲で確認済みとし、v7正式採用内容を引き継ぐv8を現完成基準とする。v7比較媒体は保持し、全MAP・全技能の網羅確認とはしない。
+2026-10-26：[v8追加改修](docs/RELEASE_V8.md)としてタイトル終了時の暗転だけを除く処理を実装。原MIPS・独立静的確認、CHD verify・全track再展開一致・逆復元を完了。非公開agent-workへ保存し全6file全内容読戻し一致・ownerのみを確認。本人はv8について「想定通り動作した」と報告（`1792975736.163329`）。タイトル終了暗転除外を本人の試した範囲で確認済みとし、v7正式採用内容を引き継ぐ当時v8を完成基準とした。v7比較媒体は保持し、全MAP・全技能の網羅確認とはしない。
 
 **2026-10-25：本人はv6で戦闘スキップが正常に機能したと報告（`1792925345.349249`）。本人の試した範囲に限り確認済み。続く残項目実装指示に従い、v6を保全してタイトル人物抑止・fade短縮・MAP開始の不変索引再利用を統合したv7を生成。診断OFF／索引ONを独立確認し、CHD verify・両track全byte再展開一致・逆復元まで完了。v7は本人の明示承認後、非公開agent-workへ保存し、全6fileの全内容読戻しSHA256一致とownerのみの権限を確認。本人はv7について「正常に動作した。嬉しい」と報告（`1792927186.774089`）。本人の試した範囲で正常確認済みとして当時v7を基準とし、v6を比較資料として保全する。全MAP・全技能の網羅確認には拡張しない。続く本人発言「もうcandidateではないね」（`1792927259.681739`）に従いv7内容を正式採用。正式配布名整理は未実施で、実ファイル名は現行のまま。**
 
@@ -38,13 +38,13 @@ PS1版『スーパーロボット大戦EX』のゲームシステムを維持し
 
 SRW3の完成基準は `10b3cf948b99e16ca9bc5906ca429b4b3ecfc79a`。現行要件は最新main `10b012316b654532070ddff5b3f4336ddf877293` を再取得して照合した。本人が試した範囲で正常動作と戦闘スキップを確認した版を参照する。画像は元処理に戻し、音楽の不変raw読込み結果だけをキャッシュして元の低RAM宛先・SDK処理へ返す構成であり、画像常駐版や高RAM音声pointerの直接利用を採用基準にしない。EXの動作成功を意味しない。
 
-現在の完成基準は[v8追加改修](docs/RELEASE_V8.md)。引き継いだ統合内容は[v7正式採用内容](docs/CANDIDATE_V7.md)。配布済みの比較用正常基準は[v6試用候補](docs/CANDIDATE_V6.md)。[v5試用候補](docs/CANDIDATE_V5.md)は比較用に保全。診断経緯は[v3／v4診断候補](docs/DIAGNOSTIC_CANDIDATE.md)。比較基準の設定・修正は[v2試用候補](docs/CANDIDATE_V2.md)を参照。初回の内容と不具合は[v1記録](docs/INITIAL_CANDIDATE.md)として区別する。
+現在の完成基準は[v10 GPU DMA範囲修正](docs/DMA_PACKET_V10.md)。旧完成基準は[v8追加改修](docs/RELEASE_V8.md)。引き継いだ統合内容は[v7正式採用内容](docs/CANDIDATE_V7.md)。配布済みの比較用正常基準は[v6試用候補](docs/CANDIDATE_V6.md)。[v5試用候補](docs/CANDIDATE_V5.md)は比較用に保全。診断経緯は[v3／v4診断候補](docs/DIAGNOSTIC_CANDIDATE.md)。比較基準の設定・修正は[v2試用候補](docs/CANDIDATE_V2.md)を参照。初回の内容と不具合は[v1記録](docs/INITIAL_CANDIDATE.md)として区別する。
 
 [残項目との統合ソース確認](docs/INTEGRATED_SOURCE_CHECKPOINT.md)はv5配布と区別する。
 
-## v10試用配布
+## v10受入済み配布
 
-[保存フォルダ](https://drive.google.com/drive/folders/1gSNzq11KGoivub3VIVqb4BhSs0QJ7zLv)（Drive ID `1gSNzq11KGoivub3VIVqb4BhSs0QJ7zLv`）。ソースcommit `bd68c2e887a5190558c38504b0b6601ac1a6515c`。9fileの全内容読戻しhash、4part結合ZIP CRC・CHD hash、source ZIP全114本文の一致を確認。本人の実画面確認・受入は未完了。旧v8/v9とowner-only共有を保持。
+[保存フォルダ](https://drive.google.com/drive/folders/1gSNzq11KGoivub3VIVqb4BhSs0QJ7zLv)（Drive ID `1gSNzq11KGoivub3VIVqb4BhSs0QJ7zLv`）。ソースcommit `bd68c2e887a5190558c38504b0b6601ac1a6515c`。9fileの全内容読戻しhash、4part結合ZIP CRC・CHD hash、source ZIP全114本文の一致を確認。2026-11-03に本人が敵ターン停止の修正を確認し受領（`1793691825.406799`）。本人の試した範囲に限る。旧v8/v9とowner-only共有を保持。
 
 - [SRWEX_v10_source.zip](https://drive.google.com/file/d/1UyedPjPfM7wPBVQu_XzSJWmlIszCqIMn/view?usp=drivesdk)
 - [SRWEX_v10.zip.001](https://drive.google.com/file/d/1NiDxxrCD9Lq3CmbGiu4goHDnk0XR4vUH/view?usp=drivesdk)
@@ -52,7 +52,7 @@ SRW3の完成基準は `10b3cf948b99e16ca9bc5906ca429b4b3ecfc79a`。現行要件
 - [SRWEX_v10.zip.003](https://drive.google.com/file/d/1N-Wc1-KzOVSoM4dXg-Jkr_-oP2xem2eO/view?usp=drivesdk)
 - [SRWEX_v10.zip.004](https://drive.google.com/file/d/1kZTXIvmeq7IImniEzxe5gHsRM_kXgEmB/view?usp=drivesdk)
 
-再起動してv10 CHDを起動し、ゲーム内セーブから確認すること。停止時のv9ステートには古い常駐コードとDMAエラーが残るため、そのまま再読込みしない。[原因・修正・試用条件](docs/DMA_PACKET_V10.md)、[配布記録と全file ID](docs/DISTRIBUTION.json)。source ZIPはソースcommit時点であり、この後続の配布リンク追記は含まない。
+再起動してv10 CHDを起動し、ゲーム内セーブから確認すること。停止時のv9ステートには古い常駐コードとDMAエラーが残るため、そのまま再読込みしない。[原因・修正・試用条件](docs/DMA_PACKET_V10.md)、[配布記録と全file ID](docs/DISTRIBUTION.json)。source ZIPはソースcommit時点であり、この後続の配布リンク・受入記録追記は含まない。
 
 ## v9試用配布
 

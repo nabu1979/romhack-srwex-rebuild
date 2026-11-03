@@ -1,7 +1,7 @@
 {
   "schema": "srwex-v10-dma-validation",
   "baseline_commit": "081563a6496a8e4d6f99be0732ca311ca18ced04",
-  "status": "trial_not_runtime_accepted",
+  "status": "user_accepted",
   "tests": {
     "modules": 30,
     "failed": 0,
@@ -94,8 +94,8 @@
     "inverse_original_sha256": "8f4eee388ef4ef00848ad27990d11f60bc5cdfb4221571a49cbc083ac706a78c",
     "originals_unchanged": true
   },
-  "runtime_verified": false,
-  "user_accepted": false,
+  "runtime_verified": true,
+  "user_accepted": true,
   "trial_requires": "cold reboot then native game save; do not reload stopped v9 state",
   "distribution": {
     "source_commit": "bd68c2e887a5190558c38504b0b6601ac1a6515c",
@@ -107,5 +107,17 @@
     "chd_hash_verified": true,
     "source_zip_all_114_bodies_verified": true,
     "owner_only": true
+  },
+  "runtime_verification_scope": "User-reported enemy-turn freeze fixed in tested scope; not exhaustive verification or agent gameplay execution.",
+  "user_acceptance": {
+    "date": "2026-11-03",
+    "source": "Slack",
+    "workspace_id": "T0C6DT4LJHH",
+    "channel_id": "D0CB4KXATJS",
+    "thread_id": "1792895020.585919",
+    "message_id": "1793691825.406799",
+    "user": "nabu1979",
+    "quote": "直っている。受領するのでrepo更新してね",
+    "scope": "本人の試した範囲で敵ターン停止の修正を確認し、v10を受領。全MAP・全技能・全戦闘条件の網羅検証とはしない。"
   }
 }
